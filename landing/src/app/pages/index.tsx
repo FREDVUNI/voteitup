@@ -1,0 +1,40 @@
+import Head from "next/head";
+import { Navbar } from "../components/Navbar";
+import { Hero } from "../components/Hero";
+import { Features } from "../components/Features";
+import { Pricing } from "../components/Pricing";
+import { Footer } from "../components/Footer";
+import { HowItWorks } from "../components/HowItWorks";
+import { About } from "../components/About";
+import { CTA } from "../components/CTA";
+import { Contact } from "../components/Contact";
+
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Meta Information */}
+      <Head>
+        <title>VoteItUp - Seamless School Campaigns</title>
+        <meta
+          name="description"
+          content="Empowering schools with seamless campaign and voting management."
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
+
+      <Navbar />
+      <Hero />
+      <HowItWorks />
+      <Features />
+      <About />
+      <Pricing />
+      <CTA />
+      <Contact />
+      <Footer />
+    </div>
+  );
+}
