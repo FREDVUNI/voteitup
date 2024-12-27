@@ -110,9 +110,9 @@ export const Features = (props: Props) => {
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div className="flex items-center justify-center">
               <img
-                src="/images/22.png"
+                src="/images/voting.svg"
                 alt="Feature Image"
-                className="w-full h-auto rounded-lg shadow-lg transform transition duration-500 hover:scale-105"
+                className="w-full h-auto rounded-lg transform transition duration-500 hover:scale-105"
               />
             </div>
             <div className="grid gap-8">
