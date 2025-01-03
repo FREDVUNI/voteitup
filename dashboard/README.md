@@ -1,9 +1,8 @@
-
-# *Dashboard Setup**
+# **dashboard Page Setup**
 
 ## Steps
 
-1. **Navigate to the Dashboard Directory**:
+1. **Navigate to the dashboard Page Directory**:
 
    ```bash
    cd ../dashboard
@@ -12,15 +11,11 @@
 2. **Install Dependencies**:
 
    ```bash
-   npm install @prisma/client axios react-query tailwindcss postcss autoprefixer
-   ```
-
-3. **Initialize Tailwind CSS**:
-
-   ```bash
+   npm install tailwindcss postcss autoprefixer
    npx tailwindcss init
    ```
 
+3. **Add Basic Tailwind Configuration**:
    - Update `tailwind.config.js`:
 
      ```javascript
@@ -33,24 +28,23 @@
      };
      ```
 
-4. **Create a Basic Layout**:
-   - Add a `components/Layout.tsx` file for consistent UI:
+4. **Create a dashboard Page**:
+   - Update `pages/index.tsx`:
 
      ```tsx
-     const Layout = ({ children }: { children: React.ReactNode }) => {
+     export default function Home() {
        return (
-         <div className="min-h-screen bg-gray-100">
-           <header className="bg-blue-600 text-white p-4">VoteItUp Dashboard</header>
-           <main className="p-4">{children}</main>
+         <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+           <h1 className="text-4xl font-bold">Welcome to VoteItUp!</h1>
          </div>
        );
-     };
-
-     export default Layout;
+     }
      ```
 
-5. **Start the Dashboard**:
+5. **Start the dashboard Page**:
 
    ```bash
    npm run dev
    ```
+
+---

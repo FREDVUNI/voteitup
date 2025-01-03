@@ -1,26 +1,22 @@
-import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
 import "./globals.css";
+import { Inter } from "next/font/google";
 
-const poppins = Poppins({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-poppins",
-});
+const inter = Inter({ subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: "VoteItUp Dashboard",
-  description: "Seamlessly run campaigns and voting processes for schools.",
+export const metadata = {
+  title: "VoteItUp - Campaign Smart, Vote Easy",
+  description:
+    "VoteItUp is the ultimate SaaS solution for schools to run campaigns and voting processes seamlessly.",
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html lang="en">
-      <body className={`${poppins.variable} antialiased`}>{children}</body>
+      <body className={inter.className}>{children}</body>
     </html>
   );
 }
