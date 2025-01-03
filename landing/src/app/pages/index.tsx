@@ -1,4 +1,6 @@
 import Head from "next/head";
+import Link from "next/link";
+import Image from "next/image";
 import { Navbar } from "../components/Navbar";
 import { Hero } from "../components/Hero";
 import { Features } from "../components/Features";
@@ -23,7 +25,13 @@ export default function Home() {
           href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap"
           rel="stylesheet"
         />
-        <link rel="icon" href="/images/logo.png" />
+        <Link
+          href="/"
+          className="flex items-center justify-center lg:justify-start gap-2"
+        >
+          <Image src="/images/logo.png" alt="logo" width={32} height={32} />
+          <span className="hidden lg:block font-bold">voteItUp</span>
+        </Link>{" "}
       </Head>
 
       <Navbar />

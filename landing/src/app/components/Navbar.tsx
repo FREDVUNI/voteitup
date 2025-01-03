@@ -76,6 +76,14 @@ export const Navbar = (props: Props) => {
           >
             Contact
           </a>
+          <a
+            href="/dashboard"
+            className={`px-4 border border-transparent text-base font-small rounded-sm text-white bg-indigo-600 hover:bg-indigo-700 ${
+              scrolled ? "text-gray-800" : "text-white"
+            }`}
+          >
+            Login
+          </a>
         </div>
         <div className="md:hidden">
           <button
@@ -122,6 +130,14 @@ export const Navbar = (props: Props) => {
             <li>
               <a href="#contact" className="text-gray-800 hover:text-blue-500">
                 Contact
+              </a>
+            </li>
+            <li>
+              <a
+                href="/dashboard"
+                className="px-4 py-1 border border-transparent text-base font-small rounded-sm text-white bg-indigo-600 hover:bg-indigo-700"
+              >
+                Login
               </a>
             </li>
           </ul>
