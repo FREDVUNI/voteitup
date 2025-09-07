@@ -9,9 +9,11 @@ VoteItUp is a SaaS application designed to help schools run campaigns and voting
 This project is divided into three main components:
 
 1. **Landing Page**
+
    - A modern and responsive marketing website to attract schools and provide information about the platform.
 
 2. **Backend**
+
    - Built with **NestJS** for scalable API development.
    - Uses **Prisma** as an ORM for database management with **PostgreSQL** as the database.
 
@@ -38,7 +40,7 @@ This project is divided into three main components:
 ### Additional Tools
 
 - **Nx (Optional)**: For monorepo management.
-- **Docker  (Optional)**: For containerized development and deployment.
+- **Docker (Optional)**: For containerized development and deployment.
 - **GitHub Actions**: For CI/CD workflows.
 
 ---
@@ -56,11 +58,12 @@ This project is divided into three main components:
 1. **Clone the Repository**
 
    ```bash
-   git clone https://github.com/your-username/voteitup.git
+   git clone https://github.com/FREDVUNI/voteitup.git
    cd voteitup
    ```
 
 2. **Set Up the Backend**
+
    - Navigate to the backend folder:
 
      ```bash
@@ -87,6 +90,7 @@ This project is divided into three main components:
      ```
 
 3. **Set Up the Dashboard**
+
    - Navigate to the dashboard folder:
 
      ```bash
@@ -106,6 +110,7 @@ This project is divided into three main components:
      ```
 
 4. **Set Up the Landing Page**
+
    - Navigate to the landing-page folder:
 
      ```bash
