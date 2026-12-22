@@ -172,7 +172,7 @@ export default function CampaignsPage() {
               <tbody className="divide-y divide-gray-100">
                 {visible.map((campaign) => (
                   <tr key={campaign.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-5 py-3.5 max-w-md">
+                    <td className="px-5 py-3.5 max-w-[10rem] sm:max-w-md">
                       <Link
                         href={`/dashboard/campaigns/${campaign.id}`}
                         className="text-sm font-semibold text-gray-900 hover:text-indigo-600"

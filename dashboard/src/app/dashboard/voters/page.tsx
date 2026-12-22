@@ -212,8 +212,8 @@ export default function VotersPage() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-5 py-3 text-sm text-gray-500">
-                        {voter.email}
+                      <td className="px-5 py-3 text-sm text-gray-500 max-w-[8rem] sm:max-w-none">
+                        <p className="truncate">{voter.email}</p>
                         <p className="sm:hidden text-xs text-gray-400">
                           Joined {new Date(voter.createdAt).toLocaleDateString()}
                         </p>
