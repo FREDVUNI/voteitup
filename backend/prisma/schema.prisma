@@ -1,9 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,10 +10,124 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  createdAt DateTime @default(now())
+enum Role {
+  SCHOOL_ADMIN
+  VOTER
 }
 
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  CLOSED
+}
+
+model School {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  users     User[]
+  campaigns Campaign[]
+  posts     BlogPost[]
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(VOTER)
+  createdAt    DateTime @default(now())
+
+  schoolId Int
+  school   School @relation(fields: [schoolId], references: [id])
+
+  createdCampaigns Campaign[] @relation("CampaignCreatedBy")
+  blogPosts        BlogPost[]
+  votes            Vote[]
+}
+
+model Campaign {
+  id          Int            @id @default(autoincrement())
+  title       String
+  description String?
+  status      CampaignStatus @default(DRAFT)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  schoolId Int
+  school   School @relation(fields: [schoolId], references: [id])
+
+  createdById Int
+  createdBy   User @relation("CampaignCreatedBy", fields: [createdById], references: [id])
+
+  polls Poll[]
+}
+
+model Poll {
+  id        Int      @id @default(autoincrement())
+  question  String
+  createdAt DateTime @default(now())
+
+  campaignId Int
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  options PollOption[]
+  votes   Vote[]
+}
+
+model PollOption {
+  id    Int    @id @default(autoincrement())
+  label String
+
+  pollId Int
+  poll   Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  votes Vote[]
+}
+
+model Vote {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+
+  pollId Int
+  poll   Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  optionId Int
+  option   PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  voterId Int
+  voter   User @relation(fields: [voterId], references: [id])
+
+  @@unique([pollId, voterId])
+}
+
+model BlogPost {
+  id        Int      @id @default(autoincrement())
+  title     String
+  slug      String
+  excerpt   String?
+  content   String
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schoolId Int
+  school   School @relation(fields: [schoolId], references: [id])
+
+  authorId Int
+  author   User @relation(fields: [authorId], references: [id])
+
+  @@unique([schoolId, slug])
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}

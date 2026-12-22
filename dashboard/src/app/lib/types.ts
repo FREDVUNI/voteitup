@@ -1,0 +1,78 @@
+export type Role = "SCHOOL_ADMIN" | "VOTER";
+export type CampaignStatus = "DRAFT" | "ACTIVE" | "CLOSED";
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+}
+
+export interface School {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface AuthSession {
+  token: string;
+  user: AuthUser;
+  school: School;
+}
+
+export interface Campaign {
+  id: number;
+  title: string;
+  description: string | null;
+  status: CampaignStatus;
+  startsAt: string | null;
+  endsAt: string | null;
+  createdAt: string;
+  _count?: { polls: number };
+}
+
+export interface PollOption {
+  id: number;
+  label: string;
+  _count?: { votes: number };
+}
+
+export interface Poll {
+  id: number;
+  question: string;
+  createdAt: string;
+  campaignId?: number;
+  campaign?: { id: number; title: string; status: CampaignStatus };
+  options: PollOption[];
+  myVoteOptionId?: number | null;
+}
+
+export interface CampaignDetail extends Campaign {
+  polls: Poll[];
+}
+
+export interface PollResults {
+  pollId: number;
+  question: string;
+  totalVotes: number;
+  options: { id: number; label: string; votes: number; percentage: number }[];
+}
+
+export interface BlogPost {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  content: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+  author?: { name: string };
+}
+
+export interface Voter {
+  id: number;
+  name: string;
+  email: string;
+  createdAt: string;
+}

@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --font-poppins: 'Poppins', sans-serif;
+  --background: #f3f4f6;
+  --foreground: #111827;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'Poppins', sans-serif;
 }

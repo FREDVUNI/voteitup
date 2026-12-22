@@ -1,36 +1,113 @@
-import React from "react";
+"use client";
 
-type Props = {};
+import React, { FormEvent, useState } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faEnvelope,
+  faClock,
+  faComments,
+  faShieldHalved,
+} from "@fortawesome/free-solid-svg-icons";
+import { DecorativeBlobs } from "./DecorativeBlobs";
+import { Reveal } from "./Reveal";
+import { API_URL } from "../lib/config";
 
-export const Contact = (props: Props) => {
+const quickFacts = [
+  {
+    icon: faClock,
+    title: "Fast response",
+    description: "We usually reply within 24 hours on school days.",
+  },
+  {
+    icon: faComments,
+    title: "Real people, not bots",
+    description: "A real member of the VoteItUp team reads every message.",
+  },
+  {
+    icon: faShieldHalved,
+    title: "Your data stays yours",
+    description: "Nothing you share here is shared outside your school.",
+  },
+];
+
+export const Contact = () => {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle",
+  );
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setStatus("sending");
+    try {
+      const res = await fetch(`${API_URL}/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, message }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setStatus("sent");
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setStatus("error");
+    }
+  }
+
   return (
     <section id="contact" className="relative py-20 bg-gray-100">
-      <div className="absolute inset-0 overflow-hidden">
-        <svg
-          className="absolute top-0 left-0 transform -translate-x-1/2 -translate-y-1/2"
-          width="500"
-          height="500"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+      <DecorativeBlobs />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-2 gap-12 items-start">
+        <Reveal className="text-center md:text-left">
+          <p className="text-sm font-semibold tracking-wide text-indigo-600 uppercase">
+            Get In Touch
+          </p>
+          <h2 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight">
+            Contact Us
+          </h2>
+          <p className="mt-4 text-gray-600">
+            Have questions or feedback? We’d love to hear from you! Whether
+            you&apos;re setting up your first campaign or just exploring,
+            we&apos;re happy to help.
+          </p>
+          <a
+            href="mailto:support@voteitup.com"
+            className="mt-6 flex items-center gap-3 rounded-xl bg-white border border-gray-100 shadow-sm p-4 hover:shadow-md transition-shadow"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100">
+              <FontAwesomeIcon icon={faEnvelope} className="w-4 h-4 text-indigo-600" />
+            </span>
+            <span className="text-left">
+              <span className="block text-xs text-gray-500">Email us</span>
+              <span className="block font-medium text-gray-900">
+                support@voteitup.com
+              </span>
+            </span>
+          </a>
+
+          <div className="mt-8 space-y-5">
+            {quickFacts.map((fact) => (
+              <div key={fact.title} className="flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100">
+                  <FontAwesomeIcon icon={fact.icon} className="w-3.5 h-3.5 text-indigo-600" />
+                </span>
+                <div>
+                  <p className="font-medium text-gray-900">{fact.title}</p>
+                  <p className="text-sm text-gray-600">{fact.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal delay={150}>
+        <form
+          onSubmit={handleSubmit}
+          className="bg-white rounded-2xl shadow-xl p-8 space-y-6"
         >
-          <circle cx="250" cy="250" r="250" fill="#3B82F6" fillOpacity="0.1" />
-        </svg>
-        <svg
-          className="absolute bottom-0 right-0 transform translate-x-1/2 translate-y-1/2"
-          width="400"
-          height="400"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle cx="200" cy="200" r="200" fill="#6366F1" fillOpacity="0.1" />
-        </svg>
-      </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center">Contact Us</h2>
-        <p className="mt-4 text-center text-gray-600">
-          Have questions or feedback? We’d love to hear from you!
-        </p>
-        <form className="mt-10 max-w-lg mx-auto space-y-6">
           <div>
             <label
               htmlFor="name"
@@ -41,7 +118,10 @@ export const Contact = (props: Props) => {
             <input
               type="text"
               id="name"
-              className="mt-1 p-2 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-1 p-3 block w-full rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               placeholder="Your Name"
             />
           </div>
@@ -55,7 +135,10 @@ export const Contact = (props: Props) => {
             <input
               type="email"
               id="email"
-              className="mt-1 block p-2 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="mt-1 block p-3 w-full rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               placeholder="Your Email"
             />
           </div>
@@ -69,17 +152,34 @@ export const Contact = (props: Props) => {
             <textarea
               id="message"
               rows={4}
-              className="mt-1 p-2 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+              required
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              className="mt-1 p-3 block w-full rounded-xl border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               placeholder="Your Message"
             ></textarea>
           </div>
+
+          {status === "sent" && (
+            <p className="text-sm text-green-700" role="status">
+              Thanks — we&apos;ll get back to you soon.
+            </p>
+          )}
+          {status === "error" && (
+            <p className="text-sm text-red-600" role="alert">
+              Something went wrong. Please try again.
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white py-3 rounded-md shadow-md hover:bg-blue-700"
+            disabled={status === "sending"}
+            className="w-full bg-indigo-600 text-white py-3 rounded-full shadow-md hover:bg-indigo-700 active:scale-95 disabled:opacity-60 disabled:active:scale-100 transition-all"
           >
-            Send Message
+            {status === "sending" ? "Sending..." : "Send Message"}
           </button>
         </form>
+        </Reveal>
       </div>
     </section>
   );

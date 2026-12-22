@@ -1,47 +1,34 @@
 # VoteItUp
 
-VoteItUp is a SaaS application designed to help schools run campaigns and voting processes seamlessly. The platform caters to schools of all levels, including primary, secondary, and higher institutions such as universities and tertiary colleges. It also includes a blog feature for campaign coverage and insights.
+VoteItUp is a SaaS application designed to help schools run campaigns and voting processes seamlessly. A school registers, its admin creates campaigns and polls, adds voter (student) accounts, and voters log in to cast one vote per poll. It also includes a simple blog for campaign coverage and insights.
 
 ---
 
 ## Project Structure
 
-This project is divided into three main components:
+This project is divided into three apps:
 
-1. **Landing Page**
+1. **Landing Page** (`landing/`)
 
-   - A modern and responsive marketing website to attract schools and provide information about the platform.
+   - A marketing site: features, pricing, how-it-works, and a contact form. Its "Login" / "Get started" links point at the dashboard app.
 
-2. **Backend**
+2. **Backend** (`backend/`)
 
-   - Built with **NestJS** for scalable API development.
-   - Uses **Prisma** as an ORM for database management with **PostgreSQL** as the database.
+   - Built with **NestJS**, **Prisma**, and **PostgreSQL**.
+   - JWT auth, multi-tenant by school, role-based access (`SCHOOL_ADMIN`, `VOTER`).
+   - Modules: auth, users (voters), campaigns, polls, votes, blog, contact.
 
-3. **Frontend/Dashboard**
-   - Built with **Next.js** for a modern, interactive admin panel.
-   - Integrates with the backend for user management, campaign creation, and voting functionality.
+3. **Dashboard** (`dashboard/`)
+   - Built with **Next.js**.
+   - Admins manage campaigns, polls, voters, and blog posts; voters log in to cast votes and read results.
 
 ---
 
 ## Technologies Used
 
-### Frontend
-
-- **Next.js**: Framework for building the landing page and admin dashboard.
-- **Tailwind CSS**: For responsive and modern styling.
-- **React Query**: For efficient data fetching and caching.
-
-### Backend Features
-
-- **NestJS**: Framework for building the API.
-- **Prisma**: ORM for managing the database.
-- **PostgreSQL**: Database for storing all application data.
-
-### Additional Tools
-
-- **Nx (Optional)**: For monorepo management.
-- **Docker (Optional)**: For containerized development and deployment.
-- **GitHub Actions**: For CI/CD workflows.
+- **Next.js** + **Tailwind CSS** for the landing page and dashboard.
+- **NestJS** + **Prisma** + **PostgreSQL** for the API.
+- **Docker Compose** for a local Postgres instance.
 
 ---
 
@@ -49,107 +36,67 @@ This project is divided into three main components:
 
 ### Prerequisites
 
-- Node.js (v16 or higher)
-- PostgreSQL (v12 or higher)
-- Docker (optional for containerized setup)
+- Node.js v20+
+- Docker (for the local Postgres database)
 
-### Steps
+### 1. Start Postgres
 
-1. **Clone the Repository**
+From the repo root:
 
-   ```bash
-   git clone https://github.com/FREDVUNI/voteitup.git
-   cd voteitup
-   ```
+```bash
+docker compose up -d
+```
 
-2. **Set Up the Backend**
+This starts Postgres on `localhost:5433` (not the default `5432`, to avoid clashing with any Postgres already running on your machine — see `docker-compose.yml` if you need to change it).
 
-   - Navigate to the backend folder:
+### 2. Backend
 
-     ```bash
-     cd backend
-     ```
+```bash
+cd backend
+npm install
+cp .env.example .env   # adjust if you changed the Postgres port/credentials
+npx prisma migrate dev
+npm run start:dev
+```
 
-   - Install dependencies:
+Runs on `http://localhost:4000`, API under `/api`. Check `http://localhost:4000/api/health`.
 
-     ```bash
-     npm install
-     ```
+### 3. Dashboard
 
-   - Set up the database connection in `.env`:
+```bash
+cd dashboard
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-     ```env
-     DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/voteitup
-     ```
+Runs on `http://localhost:3000`. Visit `/register` to create a school and admin account.
 
-   - Run migrations and start the server:
+### 4. Landing page
 
-     ```bash
-     npx prisma migrate dev
-     npm run start:dev
-     ```
+```bash
+cd landing
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-3. **Set Up the Dashboard**
-
-   - Navigate to the dashboard folder:
-
-     ```bash
-     cd dashboard
-     ```
-
-   - Install dependencies:
-
-     ```bash
-     npm install
-     ```
-
-   - Start the development server:
-
-     ```bash
-     npm run dev
-     ```
-
-4. **Set Up the Landing Page**
-
-   - Navigate to the landing-page folder:
-
-     ```bash
-     cd landing-page
-     ```
-
-   - Install dependencies:
-
-     ```bash
-     npm install
-     ```
-
-   - Start the development server:
-
-     ```bash
-     npm run dev
-     ```
+Runs on `http://localhost:3001`.
 
 ---
 
-## Features
+## What's implemented
 
-### Landing Page
+- School registration (creates a `School` + its first `SCHOOL_ADMIN` user) and login, JWT-based.
+- Admins create campaigns (draft/active/closed), add polls with options to a campaign, and add voter accounts.
+- Voters log in and cast one vote per poll while its campaign is active (enforced in the database, not just the UI); results are shown as live percentages.
+- A simple blog (admin-authored, publish/draft) and a public contact form, both scoped per school.
 
-- Responsive design for all screen sizes.
-- Information about the platform’s features.
-- Blog for campaign coverage and insights.
+## Not yet built (by design, for a later pass)
 
-### Backend
-
-- User authentication and authorization.
-- Campaign and voting management.
-- Database schema management with Prisma.
-
-### Dashboard
-
-- User-friendly admin interface.
-- Real-time voting results.
-- Campaign creation and analytics.
+- Email verification and password-reset flows.
+- Public self-signup for voters (today, admins create voter accounts directly).
+- Billing — the pricing page is informational; "Select Plan" leads to registration, not checkout.
 
 ---
 
