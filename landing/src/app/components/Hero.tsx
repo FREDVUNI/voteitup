@@ -1,7 +1,10 @@
+"use client";
+
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { REGISTER_URL } from "../lib/config";
+import { DASHBOARD_URL, REGISTER_URL } from "../lib/config";
+import { useIsLoggedIn } from "../lib/useSession";
 import { Reveal } from "./Reveal";
 import { HeroScrollImage } from "./HeroScrollImage";
 
@@ -12,6 +15,8 @@ const highlights = [
 ];
 
 export const Hero = () => {
+  const isLoggedIn = useIsLoggedIn();
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-purple-50 pt-28 pb-20 md:pt-36 md:pb-28">
       <div
@@ -44,10 +49,10 @@ export const Hero = () => {
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 justify-center md:justify-start">
             <a
-              href={REGISTER_URL}
+              href={isLoggedIn ? DASHBOARD_URL : REGISTER_URL}
               className="flex items-center justify-center px-8 py-3 text-base font-medium rounded-full text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 md:py-4 md:text-lg transition-all"
             >
-              Get started
+              {isLoggedIn ? "Go to Dashboard" : "Get started"}
             </a>
             <a
               href="#features"

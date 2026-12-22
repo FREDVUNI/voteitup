@@ -3,11 +3,13 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { LOGIN_URL, REGISTER_URL } from "../lib/config";
+import { DASHBOARD_URL, LOGIN_URL, REGISTER_URL } from "../lib/config";
+import { useIsLoggedIn } from "../lib/useSession";
 
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const isLoggedIn = useIsLoggedIn();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -67,18 +69,29 @@ export const Navbar = () => {
           >
             Contact
           </Link>
-          <a
-            href={LOGIN_URL}
-            className="relative text-gray-800 hover:text-indigo-600 transition-colors after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-indigo-600 after:transition-all after:duration-300 hover:after:w-full"
-          >
-            Login
-          </a>
-          <a
-            href={REGISTER_URL}
-            className="px-5 py-1.5 text-base rounded-full text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all"
-          >
-            Get Started
-          </a>
+          {isLoggedIn ? (
+            <a
+              href={DASHBOARD_URL}
+              className="px-5 py-1.5 text-base rounded-full text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all"
+            >
+              Go to Dashboard
+            </a>
+          ) : (
+            <>
+              <a
+                href={LOGIN_URL}
+                className="relative text-gray-800 hover:text-indigo-600 transition-colors after:content-[''] after:absolute after:left-0 after:-bottom-1 after:h-0.5 after:w-0 after:bg-indigo-600 after:transition-all after:duration-300 hover:after:w-full"
+              >
+                Login
+              </a>
+              <a
+                href={REGISTER_URL}
+                className="px-5 py-1.5 text-base rounded-full text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all"
+              >
+                Get Started
+              </a>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -154,24 +167,38 @@ export const Navbar = () => {
                 Contact
               </Link>
             </li>
-            <li>
-              <a
-                href={LOGIN_URL}
-                onClick={() => setIsOpen(false)}
-                className="text-gray-800 hover:text-indigo-600"
-              >
-                Login
-              </a>
-            </li>
-            <li>
-              <a
-                href={REGISTER_URL}
-                onClick={() => setIsOpen(false)}
-                className="inline-block px-5 py-1.5 rounded-full text-white bg-indigo-600 hover:bg-indigo-700"
-              >
-                Get Started
-              </a>
-            </li>
+            {isLoggedIn ? (
+              <li>
+                <a
+                  href={DASHBOARD_URL}
+                  onClick={() => setIsOpen(false)}
+                  className="inline-block px-5 py-1.5 rounded-full text-white bg-indigo-600 hover:bg-indigo-700"
+                >
+                  Go to Dashboard
+                </a>
+              </li>
+            ) : (
+              <>
+                <li>
+                  <a
+                    href={LOGIN_URL}
+                    onClick={() => setIsOpen(false)}
+                    className="text-gray-800 hover:text-indigo-600"
+                  >
+                    Login
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={REGISTER_URL}
+                    onClick={() => setIsOpen(false)}
+                    className="inline-block px-5 py-1.5 rounded-full text-white bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    Get Started
+                  </a>
+                </li>
+              </>
+            )}
           </ul>
         </div>
       )}

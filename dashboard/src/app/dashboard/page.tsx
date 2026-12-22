@@ -2,11 +2,23 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FileText, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  FileText,
+  Users,
+  PlusCircle,
+  PenSquare,
+  BarChart3,
+  GraduationCap,
+  Settings,
+} from "lucide-react";
 import { apiFetch } from "../lib/api";
-import { BlogPost, Campaign, Voter } from "../lib/types";
+import { BlogPost, Campaign, Poll, Voter } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/StatusBadge";
+import BarChart from "../components/BarChart";
+import LineChart from "../components/LineChart";
+import PageLoader, { DotsLoader } from "../components/Spinner";
 
 function timeAgo(dateString: string): string {
   const diffMs = Date.now() - new Date(dateString).getTime();
@@ -21,12 +33,21 @@ function timeAgo(dateString: string): string {
 
 export default function DashboardOverview() {
   const { user } = useAuth();
+  const router = useRouter();
   const isAdmin = user?.role === "SCHOOL_ADMIN";
+  const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
   const [voters, setVoters] = useState<Voter[] | null>(null);
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
+  const [polls, setPolls] = useState<Poll[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isSuperAdmin) {
+      router.replace("/dashboard/admin/pricing");
+    }
+  }, [isSuperAdmin, router]);
 
   function loadDashboardData() {
     setError(null);
@@ -34,19 +55,27 @@ export default function DashboardOverview() {
       apiFetch<Campaign[]>("/campaigns"),
       isAdmin ? apiFetch<Voter[]>("/users/voters") : Promise.resolve([]),
       apiFetch<BlogPost[]>("/blog"),
+      isAdmin ? apiFetch<Poll[]>("/polls") : Promise.resolve([]),
     ])
-      .then(([c, v, p]) => {
+      .then(([c, v, p, pl]) => {
         setCampaigns(c);
         setVoters(v);
         setPosts(p);
+        setPolls(pl);
       })
       .catch(() => setError("Could not load your dashboard data."));
   }
 
   useEffect(() => {
-    loadDashboardData();
+    if (!isSuperAdmin) {
+      loadDashboardData();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAdmin]);
+  }, [isAdmin, isSuperAdmin]);
+
+  if (isSuperAdmin) {
+    return <PageLoader label="Redirecting..." />;
+  }
 
   const isLoading = campaigns === null || voters === null || posts === null;
 
@@ -54,18 +83,75 @@ export default function DashboardOverview() {
 
   const stats = isAdmin
     ? [
-        { name: "Campaigns", stat: campaigns?.length ?? "—", icon: Users },
-        { name: "Voters", stat: voters?.length ?? "—", icon: Users },
+        {
+          name: "Campaigns",
+          stat: campaigns?.length ?? "—",
+          icon: Users,
+          href: "/dashboard/campaigns",
+        },
+        {
+          name: "Voters",
+          stat: voters?.length ?? "—",
+          icon: Users,
+          href: "/dashboard/voters",
+        },
         {
           name: "Published Posts",
           stat: posts?.filter((p) => p.published).length ?? "—",
           icon: FileText,
+          href: "/dashboard/blog",
         },
       ]
     : [
-        { name: "Active Campaigns", stat: activeCampaigns.length, icon: Users },
-        { name: "Total Campaigns", stat: campaigns?.length ?? "—", icon: Users },
+        {
+          name: "Active Campaigns",
+          stat: activeCampaigns.length,
+          icon: Users,
+          href: "/dashboard/campaigns",
+        },
+        {
+          name: "Total Campaigns",
+          stat: campaigns?.length ?? "—",
+          icon: Users,
+          href: "/dashboard/campaigns",
+        },
       ];
+
+  const votesByCampaign = (campaigns ?? [])
+    .map((campaign) => ({
+      label: campaign.title,
+      value: (polls ?? [])
+        .filter((poll) => poll.campaign?.id === campaign.id)
+        .reduce(
+          (sum, poll) =>
+            sum + poll.options.reduce((s, o) => s + (o._count?.votes ?? 0), 0),
+          0,
+        ),
+    }))
+    .filter((d) => d.value > 0)
+    .slice(0, 6);
+
+  const voterSignupSeries = (() => {
+    if (!voters || voters.length === 0) return [];
+    const days = 14;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const buckets: { label: string; value: number }[] = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const day = new Date(today);
+      day.setDate(day.getDate() - i);
+      const cutoff = new Date(day);
+      cutoff.setHours(23, 59, 59, 999);
+      const cumulative = voters.filter(
+        (v) => new Date(v.createdAt) <= cutoff,
+      ).length;
+      buckets.push({
+        label: day.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+        value: cumulative,
+      });
+    }
+    return buckets;
+  })();
 
   const recentActivity = [
     ...(campaigns ?? []).map((c) => ({
@@ -87,7 +173,7 @@ export default function DashboardOverview() {
     .slice(0, 5);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+    <div className="w-full px-4 sm:px-6 md:px-8">
       <h1 className="text-2xl font-semibold text-gray-900 mb-6">
         Dashboard Overview
       </h1>
@@ -106,90 +192,117 @@ export default function DashboardOverview() {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-8">
         {stats.map((item) => (
-          <div
+          <Link
             key={item.name}
-            className="bg-white overflow-hidden shadow rounded-lg"
+            href={item.href}
+            className="bg-white rounded-xl shadow-md hover:shadow-xl border border-gray-200 p-5 transition-all duration-200 hover:-translate-y-0.5"
           >
-            <div className="p-5">
-              <div className="flex items-center">
-                <div className="flex-shrink-0">
-                  <item.icon className="h-6 w-6 text-gray-400" aria-hidden="true" />
-                </div>
-                <div className="ml-5 w-0 flex-1">
-                  <dl>
-                    <dt className="text-sm font-medium text-gray-500 truncate">
-                      {item.name}
-                    </dt>
-                    <dd>
-                      <div className="text-lg font-medium text-gray-900">
-                        {isLoading ? "…" : item.stat}
-                      </div>
-                    </dd>
-                  </dl>
-                </div>
+            <div className="flex items-center gap-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100">
+                <item.icon className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 truncate">
+                  {item.name}
+                </p>
+                <p className="text-2xl font-bold text-gray-900 tabular-nums">
+                  {isLoading ? "…" : item.stat}
+                </p>
               </div>
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
+      {isAdmin && (votesByCampaign.length > 0 || voterSignupSeries.length > 0) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+          {votesByCampaign.length > 0 && (
+            <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+                Votes by Campaign
+              </h2>
+              <BarChart data={votesByCampaign} />
+            </div>
+          )}
+          {voterSignupSeries.length > 0 && (
+            <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+                Voter Signups (last 14 days)
+              </h2>
+              <LineChart data={voterSignupSeries} />
+            </div>
+          )}
+        </div>
+      )}
+
       {isAdmin ? (
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">
+        <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
             Quick Actions
           </h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <Link
               href="/dashboard/campaigns/new"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-md px-4 py-2 text-center text-sm font-medium"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
             >
+              <PlusCircle className="h-4 w-4 shrink-0 text-indigo-600" />
               Create New Campaign
             </Link>
             <Link
               href="/dashboard/blog/new"
-              className="bg-purple-600 hover:bg-purple-700 text-white rounded-md px-4 py-2 text-center text-sm font-medium"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
             >
+              <PenSquare className="h-4 w-4 shrink-0 text-purple-600" />
               Write Blog Post
             </Link>
             <Link
               href="/dashboard/polls"
-              className="bg-violet-600 hover:bg-violet-700 text-white rounded-md px-4 py-2 text-center text-sm font-medium"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
             >
+              <BarChart3 className="h-4 w-4 shrink-0 text-violet-600" />
               View Results
             </Link>
             <Link
-              href="/dashboard/settings"
-              className="bg-slate-700 hover:bg-slate-800 text-white rounded-md px-4 py-2 text-center text-sm font-medium"
+              href="/dashboard/voters"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
             >
+              <GraduationCap className="h-4 w-4 shrink-0 text-fuchsia-600" />
+              Manage Voters
+            </Link>
+            <Link
+              href="/dashboard/settings"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+            >
+              <Settings className="h-4 w-4 shrink-0 text-slate-600" />
               Manage Settings
             </Link>
           </div>
         </div>
       ) : (
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">
+        <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
             Vote Now
           </h2>
           {isLoading ? (
-            <p className="text-sm text-gray-500">Loading...</p>
+            <div className="flex justify-center py-6"><DotsLoader /></div>
           ) : activeCampaigns.length === 0 ? (
             <p className="text-sm text-gray-500">
               There are no active campaigns to vote in right now.
             </p>
           ) : (
-            <ul className="divide-y divide-gray-200">
+            <ul className="divide-y divide-gray-100">
               {activeCampaigns.map((campaign) => (
-                <li key={campaign.id} className="py-4">
+                <li key={campaign.id}>
                   <Link
                     href={`/dashboard/campaigns/${campaign.id}`}
-                    className="flex items-center justify-between group"
+                    className="flex items-center justify-between gap-4 py-3 px-2 -mx-2 rounded-lg group hover:bg-gray-50 transition-colors"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-sm font-medium text-gray-900 group-hover:text-indigo-600">
                         {campaign.title}
                       </p>
                       {campaign.description && (
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-gray-500 truncate">
                           {campaign.description}
                         </p>
                       )}
@@ -203,12 +316,12 @@ export default function DashboardOverview() {
         </div>
       )}
 
-      <div className="mt-8 bg-white shadow rounded-lg p-6">
-        <h2 className="text-lg font-medium text-gray-900 mb-4">
+      <div className="mt-8 bg-white rounded-xl shadow-md border border-gray-200 p-6">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
           Recent Activity
         </h2>
         {isLoading ? (
-          <p className="text-sm text-gray-500">Loading...</p>
+          <div className="flex justify-center py-6"><DotsLoader /></div>
         ) : recentActivity.length === 0 ? (
           <p className="text-sm text-gray-500">
             {isAdmin
@@ -216,19 +329,23 @@ export default function DashboardOverview() {
               : "Nothing has happened yet."}
           </p>
         ) : (
-          <ul className="divide-y divide-gray-200">
+          <ul className="divide-y divide-gray-100">
             {recentActivity.map((item) => (
-              <li key={item.key} className="py-4">
+              <li key={item.key} className="py-3">
                 <div className="flex space-x-3">
-                  <item.icon className="h-6 w-6 rounded-full text-gray-400" />
-                  <div className="flex-1 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-medium">{item.title}</h3>
-                      <p className="text-sm text-gray-500">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100">
+                    <item.icon className="h-4 w-4 text-indigo-600" />
+                  </div>
+                  <div className="flex-1 space-y-0.5 min-w-0">
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="text-sm font-medium text-gray-900 truncate">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-gray-500 shrink-0 tabular-nums">
                         {timeAgo(item.createdAt)}
                       </p>
                     </div>
-                    <p className="text-sm text-gray-500">{item.detail}</p>
+                    <p className="text-sm text-gray-500 truncate">{item.detail}</p>
                   </div>
                 </div>
               </li>

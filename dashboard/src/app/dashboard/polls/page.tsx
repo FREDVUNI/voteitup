@@ -1,14 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "../../lib/api";
 import { Poll } from "../../lib/types";
 import StatusBadge from "../../components/StatusBadge";
+import TableSearch from "../../components/TableSearch";
+import SortableTh from "../../components/SortableTh";
+import PageLoader from "../../components/Spinner";
+
+type SortKey = "question" | "campaign" | "votes";
 
 export default function PollsPage() {
   const [polls, setPolls] = useState<Poll[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey>("question");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
   useEffect(() => {
     apiFetch<Poll[]>("/polls")
@@ -16,46 +24,137 @@ export default function PollsPage() {
       .catch(() => setError("Could not load polls."));
   }, []);
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-6">Polls</h1>
+  function toggleSort(key: SortKey) {
+    if (key === sortKey) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+  }
 
-      <div className="bg-white shadow rounded-lg p-4">
-        {error && <p className="text-red-600">{error}</p>}
-        {!error && polls === null && <p className="text-gray-500">Loading...</p>}
+  function totalVotes(poll: Poll) {
+    return poll.options.reduce((sum, o) => sum + (o._count?.votes ?? 0), 0);
+  }
+
+  const visible = useMemo(() => {
+    if (!polls) return [];
+    const q = query.trim().toLowerCase();
+    const filtered = q
+      ? polls.filter(
+          (p) =>
+            p.question.toLowerCase().includes(q) ||
+            (p.campaign?.title ?? "").toLowerCase().includes(q),
+        )
+      : polls;
+
+    const sorted = [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (sortKey === "question") cmp = a.question.localeCompare(b.question);
+      else if (sortKey === "campaign")
+        cmp = (a.campaign?.title ?? "").localeCompare(b.campaign?.title ?? "");
+      else if (sortKey === "votes") cmp = totalVotes(a) - totalVotes(b);
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return sorted;
+  }, [polls, query, sortKey, sortDir]);
+
+  return (
+    <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
+      <h1 className="text-2xl font-semibold text-gray-900">Polls</h1>
+
+      <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+        {polls !== null && polls.length > 0 && (
+          <div className="px-5 py-3 border-b border-gray-200">
+            <TableSearch
+              value={query}
+              onChange={setQuery}
+              placeholder="Search polls..."
+            />
+          </div>
+        )}
+
+        {error && <p className="text-red-600 px-5 py-4">{error}</p>}
+
+        {!error && polls === null && <PageLoader label="Loading polls..." />}
+
         {polls !== null && polls.length === 0 && (
-          <p className="text-gray-500">
+          <p className="text-gray-500 px-5 py-6">
             No polls yet. Open a campaign to add one.
           </p>
         )}
-        {polls !== null && polls.length > 0 && (
-          <ul className="divide-y divide-gray-200">
-            {polls.map((poll) => {
-              const totalVotes = poll.options.reduce(
-                (sum, o) => sum + (o._count?.votes ?? 0),
-                0,
-              );
-              return (
-                <li key={poll.id} className="py-4">
-                  <Link
-                    href={`/dashboard/campaigns/${poll.campaign?.id}`}
-                    className="flex items-center justify-between group"
+
+        {polls !== null && polls.length > 0 && visible.length === 0 && (
+          <p className="text-gray-500 px-5 py-6">
+            Nothing matches &ldquo;{query}&rdquo;.
+          </p>
+        )}
+
+        {visible.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <SortableTh
+                    label="Question"
+                    active={sortKey === "question"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("question")}
+                  />
+                  <SortableTh
+                    label="Campaign"
+                    active={sortKey === "campaign"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("campaign")}
+                    className="hidden sm:table-cell"
+                  />
+                  <SortableTh
+                    label="Votes"
+                    active={sortKey === "votes"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("votes")}
+                    className="hidden md:table-cell"
+                  />
+                  <th
+                    scope="col"
+                    className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
                   >
-                    <div>
-                      <p className="text-sm font-medium text-gray-900 group-hover:text-indigo-600">
+                    Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {visible.map((poll) => (
+                  <tr key={poll.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-5 py-3.5 max-w-md">
+                      <Link
+                        href={`/dashboard/campaigns/${poll.campaign?.id}`}
+                        className="text-sm font-semibold text-gray-900 hover:text-indigo-600"
+                      >
                         {poll.question}
+                      </Link>
+                      <p className="sm:hidden text-xs text-gray-500 truncate">
+                        {poll.campaign?.title}
                       </p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        {poll.campaign?.title} · {totalVotes} vote
-                        {totalVotes === 1 ? "" : "s"}
-                      </p>
-                    </div>
-                    {poll.campaign && <StatusBadge status={poll.campaign.status} />}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                    </td>
+                    <td className="hidden sm:table-cell px-5 py-3.5">
+                      <span className="inline-block rounded-md bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700">
+                        {poll.campaign?.title}
+                      </span>
+                    </td>
+                    <td className="hidden md:table-cell px-5 py-3.5 text-sm text-gray-500 tabular-nums">
+                      {totalVotes(poll)}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      {poll.campaign && (
+                        <StatusBadge status={poll.campaign.status} />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

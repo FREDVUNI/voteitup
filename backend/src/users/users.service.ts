@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
@@ -43,6 +44,25 @@ export class UsersService {
       select: { id: true, name: true, email: true, createdAt: true },
     });
     return voter;
+  }
+
+  async removeVoter(authUser: AuthUser, voterId: number) {
+    const voter = await this.prisma.user.findFirst({
+      where: { id: voterId, schoolId: authUser.schoolId, role: 'VOTER' },
+    });
+    if (!voter) {
+      throw new NotFoundException('Voter not found');
+    }
+
+    const voteCount = await this.prisma.vote.count({ where: { voterId } });
+    if (voteCount > 0) {
+      throw new ConflictException(
+        'This voter has already cast votes and cannot be removed, to keep past results intact.',
+      );
+    }
+
+    await this.prisma.user.delete({ where: { id: voterId } });
+    return { success: true };
   }
 
   async changeOwnPassword(authUser: AuthUser, dto: ChangePasswordDto) {

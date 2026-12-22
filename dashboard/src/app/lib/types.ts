@@ -1,4 +1,4 @@
-export type Role = "SCHOOL_ADMIN" | "VOTER";
+export type Role = "SUPER_ADMIN" | "SCHOOL_ADMIN" | "VOTER";
 export type CampaignStatus = "DRAFT" | "ACTIVE" | "CLOSED";
 
 export interface AuthUser {
@@ -17,7 +17,19 @@ export interface School {
 export interface AuthSession {
   token: string;
   user: AuthUser;
-  school: School;
+  school: School | null;
+}
+
+export interface Plan {
+  id: number;
+  name: string;
+  slug: string;
+  priceCents: number;
+  interval: "month" | "year";
+  description: string | null;
+  features: string[];
+  isPopular: boolean;
+  sortOrder: number;
 }
 
 export interface Campaign {

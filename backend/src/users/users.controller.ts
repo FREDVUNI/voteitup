@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -25,6 +35,16 @@ export class UsersController {
   @Roles('SCHOOL_ADMIN')
   createVoter(@CurrentUser() user: AuthUser, @Body() dto: CreateVoterDto) {
     return this.usersService.createVoter(user, dto);
+  }
+
+  @Delete('voters/:id')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN')
+  removeVoter(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.usersService.removeVoter(user, id);
   }
 
   @Patch('me/password')

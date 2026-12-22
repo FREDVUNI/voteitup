@@ -6,6 +6,10 @@ import { apiFetch, ApiError } from "../../../lib/api";
 import { BlogPost } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
 
+const inputClass =
+  "mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500";
+const labelClass = "block text-sm font-semibold text-gray-700";
+
 export default function NewBlogPostPage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
@@ -25,14 +29,24 @@ export default function NewBlogPostPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (!title.trim()) {
+      setError("Please enter a title.");
+      return;
+    }
+    if (!content.trim()) {
+      setError("Please write some content for the post.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const post = await apiFetch<BlogPost>("/blog", {
         method: "POST",
         body: JSON.stringify({
-          title,
-          excerpt: excerpt || undefined,
-          content,
+          title: title.trim(),
+          excerpt: excerpt.trim() || undefined,
+          content: content.trim(),
           published,
         }),
       });
@@ -44,56 +58,63 @@ export default function NewBlogPostPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 md:px-8">
+    <div className="w-full px-4 sm:px-6 md:px-8">
       <h1 className="text-2xl font-semibold text-gray-900 mb-6">New Blog Post</h1>
-      <form onSubmit={handleSubmit} className="bg-white shadow rounded-lg p-6 space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Title</label>
-          <input
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-          />
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="bg-white rounded-xl shadow-md border border-gray-200 p-6"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label className={labelClass}>Title</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={inputClass}
+              placeholder="Welcome to Student Council Elections 2026"
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Excerpt (optional)</label>
+            <input
+              type="text"
+              value={excerpt}
+              onChange={(e) => setExcerpt(e.target.value)}
+              className={inputClass}
+              placeholder="A short teaser shown in the posts list"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className={labelClass}>Content</label>
+            <textarea
+              rows={10}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              className={inputClass}
+              placeholder="Write your post here..."
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={published}
+                onChange={(e) => setPublished(e.target.checked)}
+                className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              Publish immediately
+            </label>
+          </div>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Excerpt (optional)
-          </label>
-          <input
-            type="text"
-            value={excerpt}
-            onChange={(e) => setExcerpt(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Content</label>
-          <textarea
-            required
-            rows={10}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-          />
-        </div>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={published}
-            onChange={(e) => setPublished(e.target.checked)}
-            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-          />
-          Publish immediately
-        </label>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-5 text-sm text-red-600">{error}</p>}
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2"
+          className="mt-6 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2.5 text-sm"
         >
           {isSubmitting ? "Saving..." : "Save Post"}
         </button>

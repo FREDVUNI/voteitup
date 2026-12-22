@@ -4,5 +4,5 @@ export interface AuthUser {
   sub: number;
   email: string;
   role: Role;
-  schoolId: number;
+  schoolId: number | null;
 }

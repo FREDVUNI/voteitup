@@ -1,42 +1,57 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
+import { KeyRound, Mail, School, ShieldCheck } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
-import { Voter } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
+
+const inputClass =
+  "mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500";
+const labelClass = "block text-sm font-semibold text-gray-700";
+
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function roleLabel(role?: string): string {
+  if (role === "SUPER_ADMIN") return "Super Admin";
+  if (role === "SCHOOL_ADMIN") return "School Admin";
+  return "Voter";
+}
 
 export default function SettingsPage() {
   const { user, school } = useAuth();
-  const isAdmin = user?.role === "SCHOOL_ADMIN";
+  const { showSuccess, showError } = useToast();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [passwordSuccess, setPasswordSuccess] = useState(false);
   const [isSavingPassword, setIsSavingPassword] = useState(false);
-
-  const [voters, setVoters] = useState<Voter[] | null>(null);
-  const [votersError, setVotersError] = useState<string | null>(null);
-  const [voterName, setVoterName] = useState("");
-  const [voterEmail, setVoterEmail] = useState("");
-  const [voterPassword, setVoterPassword] = useState("");
-  const [voterFormError, setVoterFormError] = useState<string | null>(null);
-  const [isAddingVoter, setIsAddingVoter] = useState(false);
-
-  function loadVoters() {
-    apiFetch<Voter[]>("/users/voters")
-      .then(setVoters)
-      .catch(() => setVotersError("Could not load voters."));
-  }
-
-  useEffect(() => {
-    if (isAdmin) loadVoters();
-  }, [isAdmin]);
 
   async function handleChangePassword(e: FormEvent) {
     e.preventDefault();
     setPasswordError(null);
-    setPasswordSuccess(false);
+
+    if (!currentPassword) {
+      setPasswordError("Enter your current password.");
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordError("New password must be at least 8 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordError("New password and confirmation don't match.");
+      return;
+    }
+
     setIsSavingPassword(true);
     try {
       await apiFetch("/users/me/password", {
@@ -45,194 +60,126 @@ export default function SettingsPage() {
       });
       setCurrentPassword("");
       setNewPassword("");
-      setPasswordSuccess(true);
+      setConfirmPassword("");
+      showSuccess("Password updated.");
     } catch (err) {
-      setPasswordError(
-        err instanceof ApiError ? err.message : "Could not update password",
-      );
+      const message =
+        err instanceof ApiError ? err.message : "Could not update password.";
+      setPasswordError(message);
+      showError(message);
     } finally {
       setIsSavingPassword(false);
     }
   }
 
-  async function handleAddVoter(e: FormEvent) {
-    e.preventDefault();
-    setVoterFormError(null);
-    setIsAddingVoter(true);
-    try {
-      await apiFetch("/users/voters", {
-        method: "POST",
-        body: JSON.stringify({
-          name: voterName,
-          email: voterEmail,
-          password: voterPassword,
-        }),
-      });
-      setVoterName("");
-      setVoterEmail("");
-      setVoterPassword("");
-      loadVoters();
-    } catch (err) {
-      setVoterFormError(
-        err instanceof ApiError ? err.message : "Could not add voter",
-      );
-    } finally {
-      setIsAddingVoter(false);
-    }
-  }
-
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-8 space-y-6">
+    <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
       <h1 className="text-2xl font-semibold text-gray-900">Settings</h1>
 
-      <div className="bg-white shadow rounded-lg p-6">
-        <h2 className="text-lg font-medium mb-4">Account</h2>
-        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-          <div>
-            <dt className="text-gray-500">Name</dt>
-            <dd className="text-gray-900">{user?.name}</dd>
-          </div>
-          <div>
-            <dt className="text-gray-500">Email</dt>
-            <dd className="text-gray-900">{user?.email}</dd>
-          </div>
-          <div>
-            <dt className="text-gray-500">Role</dt>
-            <dd className="text-gray-900">
-              {user?.role === "SCHOOL_ADMIN" ? "School Admin" : "Voter"}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-gray-500">School</dt>
-            <dd className="text-gray-900">{school?.name}</dd>
-          </div>
-        </dl>
-      </div>
-
-      <div className="bg-white shadow rounded-lg p-6">
-        <h2 className="text-lg font-medium mb-4">Change Password</h2>
-        <form onSubmit={handleChangePassword} className="space-y-3 max-w-sm">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Current password
-            </label>
-            <input
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              New password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-            />
-          </div>
-          {passwordError && (
-            <p className="text-sm text-red-600">{passwordError}</p>
-          )}
-          {passwordSuccess && (
-            <p className="text-sm text-green-700">Password updated.</p>
-          )}
-          <button
-            type="submit"
-            disabled={isSavingPassword}
-            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2"
-          >
-            {isSavingPassword ? "Saving..." : "Update Password"}
-          </button>
-        </form>
-      </div>
-
-      {isAdmin && (
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium mb-4">Voters</h2>
-
-          {votersError && <p className="text-sm text-red-600 mb-3">{votersError}</p>}
-
-          {voters === null ? (
-            <p className="text-sm text-gray-500">Loading...</p>
-          ) : voters.length === 0 ? (
-            <p className="text-sm text-gray-500 mb-4">
-              No voter accounts yet. Add students below so they can log in and
-              vote.
-            </p>
-          ) : (
-            <ul className="divide-y divide-gray-200 mb-4">
-              {voters.map((voter) => (
-                <li key={voter.id} className="py-2 flex justify-between text-sm">
-                  <span className="text-gray-900">{voter.name}</span>
-                  <span className="text-gray-500">{voter.email}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <form
-            onSubmit={handleAddVoter}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end border-t border-gray-100 pt-4"
-          >
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Name
-              </label>
-              <input
-                type="text"
-                required
-                value={voterName}
-                onChange={(e) => setVoterName(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-              />
+      <div className="space-y-6">
+        <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+          <div className="flex items-center gap-4 border-b border-gray-100 px-6 py-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+              {user ? initials(user.name) : ""}
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-gray-900 truncate">
+                {user?.name}
+              </p>
+              <p className="text-xs text-gray-500 truncate">{user?.email}</p>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
+            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 shrink-0">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {roleLabel(user?.role)}
+            </span>
+          </div>
+          <dl className="px-6 py-4 space-y-3 text-sm">
+            <div className="flex items-center justify-between">
+              <dt className="flex items-center gap-2 text-gray-500">
+                <Mail className="h-4 w-4 text-gray-400" />
                 Email
-              </label>
-              <input
-                type="email"
-                required
-                value={voterEmail}
-                onChange={(e) => setVoterEmail(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-              />
+              </dt>
+              <dd className="font-medium text-gray-900">{user?.email}</dd>
             </div>
+            {school && (
+              <div className="flex items-center justify-between">
+                <dt className="flex items-center gap-2 text-gray-500">
+                  <School className="h-4 w-4 text-gray-400" />
+                  School
+                </dt>
+                <dd className="font-medium text-gray-900">{school.name}</dd>
+              </div>
+            )}
+            <div className="flex items-center justify-between">
+              <dt className="flex items-center gap-2 text-gray-500">
+                <ShieldCheck className="h-4 w-4 text-gray-400" />
+                Role
+              </dt>
+              <dd className="font-medium text-gray-900">{roleLabel(user?.role)}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+          <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-4">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100">
+              <KeyRound className="h-4 w-4 text-indigo-600" />
+            </span>
             <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Temporary password
-              </label>
-              <input
-                type="text"
-                required
-                minLength={8}
-                value={voterPassword}
-                onChange={(e) => setVoterPassword(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-              />
+              <h2 className="text-sm font-semibold text-gray-900">Change Password</h2>
+              <p className="text-xs text-gray-500">At least 8 characters.</p>
             </div>
-            <div className="sm:col-span-3">
-              {voterFormError && (
-                <p className="text-sm text-red-600 mb-2">{voterFormError}</p>
-              )}
-              <button
-                type="submit"
-                disabled={isAddingVoter}
-                className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2 text-sm"
-              >
-                {isAddingVoter ? "Adding..." : "Add Voter"}
-              </button>
+          </div>
+          <form onSubmit={handleChangePassword} noValidate className="p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label className={labelClass}>Current password</label>
+                <input
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className={inputClass}
+                  placeholder="••••••••"
+                />
+              </div>
+              <div>
+                <label className={labelClass}>New password</label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className={inputClass}
+                  placeholder="At least 8 characters"
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Confirm new password</label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className={inputClass}
+                  placeholder="Re-enter new password"
+                />
+              </div>
             </div>
+
+            {passwordError && (
+              <p className="mt-4 text-sm text-red-600" role="alert">
+                {passwordError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={isSavingPassword}
+              className="mt-5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2.5 text-sm"
+            >
+              {isSavingPassword ? "Saving..." : "Update Password"}
+            </button>
           </form>
         </div>
-      )}
+      </div>
     </div>
   );
 }

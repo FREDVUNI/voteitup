@@ -1,0 +1,111 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { apiFetch, ApiError } from "../lib/api";
+import { LANDING_URL } from "../lib/config";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSent, setIsSent] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!email.trim() || !EMAIL_PATTERN.test(email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await apiFetch("/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      setIsSent(true);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+      <div className="w-full max-w-md">
+        <Link
+          href={LANDING_URL}
+          className="flex items-center justify-center gap-3 mb-8 text-gray-700 hover:text-indigo-600 transition"
+        >
+          <Image
+            src="/images/logo-icon.png"
+            alt="VoteItUp logo"
+            width={56}
+            height={56}
+            className="h-14 w-14"
+          />
+          <span className="text-2xl font-bold">VoteItUp</span>
+        </Link>
+        <div className="bg-white rounded-lg shadow p-8">
+          <h1 className="text-2xl font-semibold text-gray-900">
+            Forgot your password?
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
+            Enter your account email and we&apos;ll send you a link to reset it.
+          </p>
+
+          {isSent ? (
+            <div className="mt-6 rounded-lg bg-green-50 border border-green-100 px-4 py-3">
+              <p className="text-sm text-green-800">
+                If an account exists for <strong>{email.trim()}</strong>,
+                we&apos;ve sent instructions to reset your password.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm shadow-sm placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  placeholder="you@school.edu"
+                />
+              </div>
+
+              {error && (
+                <p className="text-sm text-red-600" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md py-2.5 transition"
+              >
+                {isSubmitting ? "Sending..." : "Send reset link"}
+              </button>
+            </form>
+          )}
+
+          <p className="mt-6 text-center text-sm text-gray-500">
+            <Link href="/login" className="text-indigo-600 hover:underline">
+              Back to log in
+            </Link>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

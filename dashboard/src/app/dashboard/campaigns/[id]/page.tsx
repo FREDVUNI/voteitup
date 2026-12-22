@@ -6,7 +6,17 @@ import { apiFetch, ApiError } from "../../../lib/api";
 import { CampaignDetail, CampaignStatus } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
 import StatusBadge from "../../../components/StatusBadge";
+import PageLoader from "../../../components/Spinner";
+import VennDiagram from "../../../components/VennDiagram";
 import PollCard from "./PollCard";
+
+interface Participation {
+  pollA: string;
+  pollB: string;
+  onlyA: number;
+  onlyB: number;
+  both: number;
+}
 
 export default function CampaignDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -15,6 +25,7 @@ export default function CampaignDetailPage() {
 
   const [campaign, setCampaign] = useState<CampaignDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [participation, setParticipation] = useState<Participation | null>(null);
 
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]);
@@ -29,6 +40,17 @@ export default function CampaignDetailPage() {
   }
 
   useEffect(load, [id]);
+
+  useEffect(() => {
+    if (!isAdmin || !campaign || campaign.polls.length !== 2) {
+      setParticipation(null);
+      return;
+    }
+    apiFetch<Participation | null>(`/campaigns/${id}/participation`)
+      .then(setParticipation)
+      .catch(() => setParticipation(null));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, id, campaign?.polls.length]);
 
   function updateOption(index: number, value: string) {
     setOptions((prev) => prev.map((o, i) => (i === index ? value : o)));
@@ -97,15 +119,15 @@ export default function CampaignDetailPage() {
   }
 
   if (error) {
-    return <p className="max-w-4xl mx-auto px-4 text-red-600">{error}</p>;
+    return <p className="w-full px-4 sm:px-6 md:px-8 text-red-600">{error}</p>;
   }
   if (!campaign) {
-    return <p className="max-w-4xl mx-auto px-4 text-gray-500">Loading...</p>;
+    return <PageLoader label="Loading campaign..." />;
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-8 space-y-6">
-      <div className="bg-white shadow rounded-lg p-6">
+    <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
+      <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">
@@ -135,76 +157,101 @@ export default function CampaignDetailPage() {
         )}
       </div>
 
-      <div className="bg-white shadow rounded-lg p-6">
-        <h2 className="text-lg font-medium text-gray-900 mb-4">Polls</h2>
-        {campaign.polls.length === 0 ? (
-          <p className="text-gray-500 text-sm">
-            No polls yet{isAdmin ? " — add one below." : "."}
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {campaign.polls.map((poll) => (
-              <PollCard
-                key={poll.id}
-                poll={poll}
-                campaignIsActive={campaign.status === "ACTIVE"}
-                onVoted={handleVoted}
-              />
-            ))}
+      <div className={`grid grid-cols-1 gap-6 ${isAdmin ? "lg:grid-cols-3" : ""}`}>
+        <div
+          className={`bg-white rounded-xl shadow-md border border-gray-200 p-6 ${
+            isAdmin ? "lg:col-span-2" : ""
+          }`}
+        >
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+            Polls
+          </h2>
+          {campaign.polls.length === 0 ? (
+            <p className="text-gray-500 text-sm">
+              No polls yet{isAdmin ? " — add one on the right." : "."}
+            </p>
+          ) : (
+            <div className="space-y-4">
+              {campaign.polls.map((poll) => (
+                <PollCard
+                  key={poll.id}
+                  poll={poll}
+                  campaignIsActive={campaign.status === "ACTIVE"}
+                  onVoted={handleVoted}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {isAdmin && (
+          <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6 h-fit">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+              Add a Poll
+            </h2>
+            <form onSubmit={handleAddPoll} className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">
+                  Question
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                  placeholder="Who should be the next class president?"
+                />
+              </div>
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Options
+                </label>
+                {options.map((option, index) => (
+                  <input
+                    key={index}
+                    type="text"
+                    value={option}
+                    onChange={(e) => updateOption(index, e.target.value)}
+                    placeholder={`Option ${index + 1}`}
+                    className="block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                  />
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setOptions((prev) => [...prev, ""])}
+                  className="text-sm text-indigo-600 hover:underline"
+                >
+                  + Add another option
+                </button>
+              </div>
+
+              {formError && <p className="text-sm text-red-600">{formError}</p>}
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2"
+              >
+                {isSubmitting ? "Adding..." : "Add Poll"}
+              </button>
+            </form>
           </div>
         )}
       </div>
 
-      {isAdmin && (
-        <div className="bg-white shadow rounded-lg p-6">
-          <h2 className="text-lg font-medium text-gray-900 mb-4">Add a Poll</h2>
-          <form onSubmit={handleAddPoll} className="space-y-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Question
-              </label>
-              <input
-                type="text"
-                required
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                placeholder="Who should be the next class president?"
-              />
-            </div>
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">
-                Options
-              </label>
-              {options.map((option, index) => (
-                <input
-                  key={index}
-                  type="text"
-                  value={option}
-                  onChange={(e) => updateOption(index, e.target.value)}
-                  placeholder={`Option ${index + 1}`}
-                  className="block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                />
-              ))}
-              <button
-                type="button"
-                onClick={() => setOptions((prev) => [...prev, ""])}
-                className="text-sm text-indigo-600 hover:underline"
-              >
-                + Add another option
-              </button>
-            </div>
-
-            {formError && <p className="text-sm text-red-600">{formError}</p>}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2"
-            >
-              {isSubmitting ? "Adding..." : "Add Poll"}
-            </button>
-          </form>
+      {participation && (
+        <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+            Voter Overlap
+          </h2>
+          <VennDiagram
+            labelA={participation.pollA}
+            labelB={participation.pollB}
+            onlyA={participation.onlyA}
+            onlyB={participation.onlyB}
+            both={participation.both}
+          />
         </div>
       )}
     </div>

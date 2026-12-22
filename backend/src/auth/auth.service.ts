@@ -1,13 +1,25 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { MailService } from '../mail/mail.service';
 import { RegisterSchoolDto } from './dto/register-school.dto';
 import { LoginDto } from './dto/login.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+function hashToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
 
 function slugify(name: string): string {
   return (
@@ -24,13 +36,15 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private config: ConfigService,
+    private mailService: MailService,
   ) {}
 
   private async issueToken(user: {
     id: number;
     email: string;
     role: string;
-    schoolId: number;
+    schoolId: number | null;
   }) {
     const payload = {
       sub: user.id,
@@ -110,11 +124,72 @@ export class AuthService {
         email: user.email,
         role: user.role,
       },
-      school: {
-        id: user.school.id,
-        name: user.school.name,
-        slug: user.school.slug,
-      },
+      school: user.school
+        ? {
+            id: user.school.id,
+            name: user.school.name,
+            slug: user.school.slug,
+          }
+        : null,
     };
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
+    // Always respond the same way whether or not the account exists, so
+    // this endpoint can't be used to find out which emails are registered.
+    if (user) {
+      const rawToken = crypto.randomBytes(32).toString('hex');
+      await this.prisma.passwordResetToken.create({
+        data: {
+          tokenHash: hashToken(rawToken),
+          userId: user.id,
+          expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
+        },
+      });
+
+      const dashboardUrl =
+        this.config.get<string>('DASHBOARD_URL') ?? 'http://localhost:3000';
+      const resetUrl = `${dashboardUrl}/reset-password?token=${rawToken}`;
+      await this.mailService.sendPasswordReset(user.email, resetUrl);
+    }
+
+    return {
+      message:
+        "If an account exists for that email, we've sent password reset instructions.",
+    };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const tokenHash = hashToken(dto.token);
+    const resetToken = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+    });
+
+    if (
+      !resetToken ||
+      resetToken.usedAt ||
+      resetToken.expiresAt < new Date()
+    ) {
+      throw new BadRequestException('This reset link is invalid or has expired.');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: resetToken.userId },
+        data: { passwordHash },
+      }),
+      this.prisma.passwordResetToken.update({
+        where: { id: resetToken.id },
+        data: { usedAt: new Date() },
+      }),
+    ]);
+
+    return { message: 'Your password has been reset. You can now log in.' };
   }
 }

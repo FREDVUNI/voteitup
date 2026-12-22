@@ -1,0 +1,42 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as nodemailer from 'nodemailer';
+
+@Injectable()
+export class MailService {
+  private readonly logger = new Logger(MailService.name);
+  private transporter: nodemailer.Transporter | null = null;
+
+  constructor(private config: ConfigService) {
+    const host = this.config.get<string>('SMTP_HOST');
+    const port = this.config.get<string>('SMTP_PORT');
+    const user = this.config.get<string>('SMTP_USER');
+    const pass = this.config.get<string>('SMTP_PASS');
+
+    if (host && port && user && pass) {
+      this.transporter = nodemailer.createTransport({
+        host,
+        port: Number(port),
+        secure: Number(port) === 465,
+        auth: { user, pass },
+      });
+    }
+  }
+
+  async sendPasswordReset(to: string, resetUrl: string) {
+    const subject = 'Reset your VoteItUp password';
+    const text = `We received a request to reset your VoteItUp password.\n\nReset it here: ${resetUrl}\n\nThis link expires in 1 hour. If you didn't request this, you can ignore this email.`;
+
+    if (!this.transporter) {
+      // No SMTP configured: this is expected in local development. Log the
+      // link so the flow is still testable end to end without real email.
+      this.logger.warn(
+        `SMTP is not configured — password reset email not sent. Reset link for ${to}: ${resetUrl}`,
+      );
+      return;
+    }
+
+    const from = this.config.get<string>('SMTP_FROM') ?? 'VoteItUp <no-reply@voteitup.app>';
+    await this.transporter.sendMail({ from, to, subject, text });
+  }
+}

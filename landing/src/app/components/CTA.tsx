@@ -1,9 +1,14 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
-import { REGISTER_URL } from "../lib/config";
+import { DASHBOARD_URL, REGISTER_URL } from "../lib/config";
+import { useIsLoggedIn } from "../lib/useSession";
 import { Reveal } from "./Reveal";
 
 export const CTA = () => {
+  const isLoggedIn = useIsLoggedIn();
+
   return (
     <section className="relative overflow-hidden py-24 text-white text-center">
       <Image
@@ -30,10 +35,10 @@ export const CTA = () => {
         </p>
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
-            href={REGISTER_URL}
+            href={isLoggedIn ? DASHBOARD_URL : REGISTER_URL}
             className="bg-white text-indigo-600 px-6 py-3 rounded-full shadow-md hover:bg-gray-100 active:scale-95 transition-all font-medium"
           >
-            Get Started for Free
+            {isLoggedIn ? "Go to Dashboard" : "Get Started for Free"}
           </a>
           <a
             href="#features"

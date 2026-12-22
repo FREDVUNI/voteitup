@@ -8,7 +8,14 @@ import {
   useState,
   ReactNode,
 } from "react";
-import { apiFetch, setToken as persistToken, getToken } from "../lib/api";
+import {
+  apiFetch,
+  setToken as persistToken,
+  getToken,
+  getSessionItem,
+  setSessionItem,
+  clearSessionItem,
+} from "../lib/api";
 import { AuthSession, AuthUser, School } from "../lib/types";
 
 const USER_KEY = "voteitup_user";
@@ -26,7 +33,7 @@ interface AuthContextValue {
   school: School | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, remember?: boolean) => Promise<void>;
   registerSchool: (input: RegisterSchoolInput) => Promise<void>;
   logout: () => void;
 }
@@ -40,8 +47,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const token = getToken();
-    const storedUser = localStorage.getItem(USER_KEY);
-    const storedSchool = localStorage.getItem(SCHOOL_KEY);
+    const storedUser = getSessionItem(USER_KEY);
+    const storedSchool = getSessionItem(SCHOOL_KEY);
     if (token && storedUser && storedSchool) {
       setUser(JSON.parse(storedUser));
       setSchool(JSON.parse(storedSchool));
@@ -49,21 +56,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  const persistSession = useCallback((session: AuthSession) => {
-    persistToken(session.token);
-    localStorage.setItem(USER_KEY, JSON.stringify(session.user));
-    localStorage.setItem(SCHOOL_KEY, JSON.stringify(session.school));
+  const persistSession = useCallback((session: AuthSession, remember: boolean) => {
+    persistToken(session.token, remember);
+    setSessionItem(USER_KEY, JSON.stringify(session.user), remember);
+    setSessionItem(SCHOOL_KEY, JSON.stringify(session.school), remember);
     setUser(session.user);
     setSchool(session.school);
   }, []);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, remember = true) => {
       const session = await apiFetch<AuthSession>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      persistSession(session);
+      persistSession(session, remember);
     },
     [persistSession],
   );
@@ -74,15 +81,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         method: "POST",
         body: JSON.stringify(input),
       });
-      persistSession(session);
+      persistSession(session, true);
     },
     [persistSession],
   );
 
   const logout = useCallback(() => {
     persistToken(null);
-    localStorage.removeItem(USER_KEY);
-    localStorage.removeItem(SCHOOL_KEY);
+    clearSessionItem(USER_KEY);
+    clearSessionItem(SCHOOL_KEY);
     setUser(null);
     setSchool(null);
   }, []);

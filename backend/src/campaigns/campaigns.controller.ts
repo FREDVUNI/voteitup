@@ -33,6 +33,16 @@ export class CampaignsController {
     return this.campaignsService.getOne(user, id);
   }
 
+  @Get(':id/participation')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN')
+  getParticipation(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.campaignsService.getParticipationOverlap(user, id);
+  }
+
   @Post()
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')

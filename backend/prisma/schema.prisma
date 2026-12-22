@@ -11,6 +11,7 @@ datasource db {
 }
 
 enum Role {
+  SUPER_ADMIN
   SCHOOL_ADMIN
   VOTER
 }
@@ -40,12 +41,24 @@ model User {
   role         Role     @default(VOTER)
   createdAt    DateTime @default(now())
 
-  schoolId Int
-  school   School @relation(fields: [schoolId], references: [id])
+  schoolId Int?
+  school   School? @relation(fields: [schoolId], references: [id])
 
-  createdCampaigns Campaign[] @relation("CampaignCreatedBy")
-  blogPosts        BlogPost[]
-  votes            Vote[]
+  createdCampaigns   Campaign[]          @relation("CampaignCreatedBy")
+  blogPosts          BlogPost[]
+  votes              Vote[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Campaign {
@@ -122,6 +135,20 @@ model BlogPost {
   author   User @relation(fields: [authorId], references: [id])
 
   @@unique([schoolId, slug])
+}
+
+model Plan {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  priceCents  Int
+  interval    String   @default("month")
+  description String?
+  features    String[]
+  isPopular   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model ContactMessage {

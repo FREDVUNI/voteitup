@@ -1,6 +1,23 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 const TOKEN_KEY = "voteitup_token";
+// A boolean presence flag only (never the JWT itself) so the public marketing
+// site, running on a different port/origin, can tell a signed-in visitor
+// apart from a signed-out one and swap "Login"/"Get Started" for a dashboard
+// link. Cookies are scoped by hostname only (not port), so this is readable
+// from both localhost:3000 and localhost:3001 in dev, and from both
+// subdomains in production as long as they share a parent domain.
+const SESSION_FLAG = "voteitup_session";
+
+function setSessionFlag(active: boolean, remember: boolean) {
+  if (typeof document === "undefined") return;
+  if (active) {
+    const maxAge = remember ? `; max-age=${60 * 60 * 24 * 7}` : "";
+    document.cookie = `${SESSION_FLAG}=1; path=/; samesite=lax${maxAge}`;
+  } else {
+    document.cookie = `${SESSION_FLAG}=; path=/; samesite=lax; max-age=0`;
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -12,23 +29,47 @@ export class ApiError extends Error {
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY);
 }
 
-export function setToken(token: string | null) {
+export function setToken(token: string | null, remember = true) {
   if (typeof window === "undefined") return;
+  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
   if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
+    (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
   }
+  setSessionFlag(Boolean(token), remember);
 }
+
+export function getSessionItem(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem(key) ?? localStorage.getItem(key);
+}
+
+export function setSessionItem(key: string, value: string, remember = true) {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(key);
+  sessionStorage.removeItem(key);
+  (remember ? localStorage : sessionStorage).setItem(key, value);
+}
+
+export function clearSessionItem(key: string) {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(key);
+  sessionStorage.removeItem(key);
+}
+
+// Deliberate floor on every request so loading states are visible instead of
+// flashing by in a few milliseconds on a local backend.
+const MIN_REQUEST_MS = 600;
 
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
   const token = getToken();
+  const startedAt = Date.now();
 
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
@@ -38,6 +79,11 @@ export async function apiFetch<T>(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
+
+  const elapsed = Date.now() - startedAt;
+  if (elapsed < MIN_REQUEST_MS) {
+    await new Promise((resolve) => setTimeout(resolve, MIN_REQUEST_MS - elapsed));
+  }
 
   if (res.status === 204) {
     return undefined as T;

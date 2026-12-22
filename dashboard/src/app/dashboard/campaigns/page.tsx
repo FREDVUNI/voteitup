@@ -1,27 +1,92 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { apiFetch } from "../../lib/api";
+import { Pencil, Trash2 } from "lucide-react";
+import { apiFetch, ApiError } from "../../lib/api";
 import { Campaign } from "../../lib/types";
 import StatusBadge from "../../components/StatusBadge";
+import TableSearch from "../../components/TableSearch";
+import SortableTh from "../../components/SortableTh";
+import PageLoader from "../../components/Spinner";
 import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
+
+type SortKey = "title" | "polls" | "status";
 
 export default function CampaignsPage() {
   const { user } = useAuth();
+  const { showSuccess, showError } = useToast();
   const isAdmin = user?.role === "SCHOOL_ADMIN";
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey>("title");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  useEffect(() => {
+  function load() {
     apiFetch<Campaign[]>("/campaigns")
       .then(setCampaigns)
       .catch(() => setError("Could not load campaigns."));
-  }, []);
+  }
+
+  useEffect(load, []);
+
+  async function handleDelete(campaign: Campaign) {
+    if (
+      !window.confirm(
+        `Delete "${campaign.title}"? This will remove its polls and votes too. This can't be undone.`,
+      )
+    ) {
+      return;
+    }
+    setDeletingId(campaign.id);
+    try {
+      await apiFetch(`/campaigns/${campaign.id}`, { method: "DELETE" });
+      setCampaigns((prev) => prev?.filter((c) => c.id !== campaign.id) ?? prev);
+      showSuccess("Campaign deleted.");
+    } catch (err) {
+      showError(err instanceof ApiError ? err.message : "Could not delete campaign.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  function toggleSort(key: SortKey) {
+    if (key === sortKey) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+  }
+
+  const visible = useMemo(() => {
+    if (!campaigns) return [];
+    const q = query.trim().toLowerCase();
+    const filtered = q
+      ? campaigns.filter(
+          (c) =>
+            c.title.toLowerCase().includes(q) ||
+            (c.description ?? "").toLowerCase().includes(q),
+        )
+      : campaigns;
+
+    const sorted = [...filtered].sort((a, b) => {
+      let cmp = 0;
+      if (sortKey === "title") cmp = a.title.localeCompare(b.title);
+      else if (sortKey === "polls")
+        cmp = (a._count?.polls ?? 0) - (b._count?.polls ?? 0);
+      else if (sortKey === "status") cmp = a.status.localeCompare(b.status);
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return sorted;
+  }, [campaigns, query, sortKey, sortDir]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
-      <div className="flex items-center justify-between mb-6">
+    <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold text-gray-900">Campaigns</h1>
         {isAdmin && (
           <Link
@@ -33,13 +98,23 @@ export default function CampaignsPage() {
         )}
       </div>
 
-      <div className="bg-white shadow rounded-lg p-4">
-        {error && <p className="text-red-600">{error}</p>}
-        {!error && campaigns === null && (
-          <p className="text-gray-500">Loading...</p>
+      <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+        {campaigns !== null && campaigns.length > 0 && (
+          <div className="px-5 py-3 border-b border-gray-200">
+            <TableSearch
+              value={query}
+              onChange={setQuery}
+              placeholder="Search campaigns..."
+            />
+          </div>
         )}
+
+        {error && <p className="text-red-600 px-5 py-4">{error}</p>}
+
+        {!error && campaigns === null && <PageLoader label="Loading campaigns..." />}
+
         {campaigns !== null && campaigns.length === 0 && (
-          <p className="text-gray-500">
+          <p className="text-gray-500 px-5 py-6">
             {isAdmin ? (
               <>
                 You have no campaigns yet.{" "}
@@ -56,33 +131,92 @@ export default function CampaignsPage() {
             )}
           </p>
         )}
-        {campaigns !== null && campaigns.length > 0 && (
-          <ul className="divide-y divide-gray-200">
-            {campaigns.map((campaign) => (
-              <li key={campaign.id} className="py-4">
-                <Link
-                  href={`/dashboard/campaigns/${campaign.id}`}
-                  className="flex items-center justify-between group"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-gray-900 group-hover:text-indigo-600">
-                      {campaign.title}
-                    </p>
-                    {campaign.description && (
-                      <p className="text-sm text-gray-500">
-                        {campaign.description}
-                      </p>
+
+        {campaigns !== null && campaigns.length > 0 && visible.length === 0 && (
+          <p className="text-gray-500 px-5 py-6">
+            Nothing matches &ldquo;{query}&rdquo;.
+          </p>
+        )}
+
+        {visible.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <SortableTh
+                    label="Campaign"
+                    active={sortKey === "title"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("title")}
+                  />
+                  <SortableTh
+                    label="Polls"
+                    active={sortKey === "polls"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("polls")}
+                    className="hidden sm:table-cell"
+                  />
+                  <SortableTh
+                    label="Status"
+                    active={sortKey === "status"}
+                    direction={sortDir}
+                    onClick={() => toggleSort("status")}
+                  />
+                  {isAdmin && (
+                    <th scope="col" className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      Actions
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {visible.map((campaign) => (
+                  <tr key={campaign.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-5 py-3.5 max-w-md">
+                      <Link
+                        href={`/dashboard/campaigns/${campaign.id}`}
+                        className="text-sm font-semibold text-gray-900 hover:text-indigo-600"
+                      >
+                        {campaign.title}
+                      </Link>
+                      {campaign.description && (
+                        <p className="text-sm text-gray-500 truncate">
+                          {campaign.description}
+                        </p>
+                      )}
+                    </td>
+                    <td className="hidden sm:table-cell px-5 py-3.5 text-sm text-gray-500 tabular-nums">
+                      {campaign._count?.polls ?? 0}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge status={campaign.status} />
+                    </td>
+                    {isAdmin && (
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center justify-end gap-1">
+                          <Link
+                            href={`/dashboard/campaigns/${campaign.id}/edit`}
+                            aria-label={`Edit ${campaign.title}`}
+                            className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Link>
+                          <button
+                            onClick={() => handleDelete(campaign)}
+                            disabled={deletingId === campaign.id}
+                            aria-label={`Delete ${campaign.title}`}
+                            className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 transition-colors"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
                     )}
-                    <p className="text-xs text-gray-400 mt-1">
-                      {campaign._count?.polls ?? 0} poll
-                      {campaign._count?.polls === 1 ? "" : "s"}
-                    </p>
-                  </div>
-                  <StatusBadge status={campaign.status} />
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

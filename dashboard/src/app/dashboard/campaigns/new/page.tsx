@@ -6,6 +6,10 @@ import { apiFetch, ApiError } from "../../../lib/api";
 import { Campaign, CampaignStatus } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
 
+const inputClass =
+  "mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500";
+const labelClass = "block text-sm font-semibold text-gray-700";
+
 export default function NewCampaignPage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
@@ -26,13 +30,23 @@ export default function NewCampaignPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (!title.trim()) {
+      setError("Please enter a campaign title.");
+      return;
+    }
+    if (startsAt && endsAt && endsAt < startsAt) {
+      setError("End date can't be before the start date.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const campaign = await apiFetch<Campaign>("/campaigns", {
         method: "POST",
         body: JSON.stringify({
-          title,
-          description: description || undefined,
+          title: title.trim(),
+          description: description.trim() || undefined,
           status,
           startsAt: startsAt || undefined,
           endsAt: endsAt || undefined,
@@ -46,42 +60,42 @@ export default function NewCampaignPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 md:px-8">
+    <div className="w-full px-4 sm:px-6 md:px-8">
       <h1 className="text-2xl font-semibold text-gray-900 mb-6">
         New Campaign
       </h1>
-      <form onSubmit={handleSubmit} className="bg-white shadow rounded-lg p-6 space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Title</label>
-          <input
-            type="text"
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-            placeholder="Student Council Elections 2026"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Description
-          </label>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={3}
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-          />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="bg-white rounded-xl shadow-md border border-gray-200 p-6"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="md:col-span-2 xl:col-span-3">
+            <label className={labelClass}>Title</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={inputClass}
+              placeholder="Student Council Elections 2026"
+            />
+          </div>
+          <div className="md:col-span-2 xl:col-span-3">
+            <label className={labelClass}>Description</label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={3}
+              className={inputClass}
+              placeholder="What is this campaign about?"
+            />
+          </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Status
-            </label>
+            <label className={labelClass}>Status</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as CampaignStatus)}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className={inputClass}
             >
               <option value="DRAFT">Draft</option>
               <option value="ACTIVE">Active</option>
@@ -89,40 +103,36 @@ export default function NewCampaignPage() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Starts
-            </label>
+            <label className={labelClass}>Starts</label>
             <input
               type="date"
               value={startsAt}
               onChange={(e) => setStartsAt(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Ends
-            </label>
+            <label className={labelClass}>Ends</label>
             <input
               type="date"
               value={endsAt}
               onChange={(e) => setEndsAt(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              className={inputClass}
             />
           </div>
         </div>
 
         {error && (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="mt-5 text-sm text-red-600" role="alert">
             {error}
           </p>
         )}
 
-        <div className="flex gap-3">
+        <div className="mt-6 flex gap-3">
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2"
+            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2.5 text-sm"
           >
             {isSubmitting ? "Creating..." : "Create Campaign"}
           </button>

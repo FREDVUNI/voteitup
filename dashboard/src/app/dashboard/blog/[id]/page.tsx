@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { apiFetch } from "../../../lib/api";
 import { BlogPost } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
+import PageLoader from "../../../components/Spinner";
 
 export default function BlogPostPage() {
   const { id } = useParams<{ id: string }>();
@@ -24,12 +25,12 @@ export default function BlogPostPage() {
     return <p className="max-w-3xl mx-auto px-4 text-red-600">{error}</p>;
   }
   if (!post) {
-    return <p className="max-w-3xl mx-auto px-4 text-gray-500">Loading...</p>;
+    return <PageLoader label="Loading post..." />;
   }
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-8">
-      <div className="bg-white shadow rounded-lg p-6">
+      <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">{post.title}</h1>

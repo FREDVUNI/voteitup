@@ -82,6 +82,46 @@ export class CampaignsService {
     return { success: true };
   }
 
+  /**
+   * Voter participation overlap between a campaign's first two polls, as
+   * aggregate counts only — never which voter chose which option, to keep
+   * the ballot secret.
+   */
+  async getParticipationOverlap(authUser: AuthUser, id: number) {
+    const campaign = await this.assertOwnedByCaller(authUser, id);
+    const polls = await this.prisma.poll.findMany({
+      where: { campaignId: campaign.id },
+      orderBy: { createdAt: 'asc' },
+      take: 2,
+      select: { id: true, question: true },
+    });
+    if (polls.length < 2) {
+      return null;
+    }
+    const [pollA, pollB] = polls;
+    const votes = await this.prisma.vote.findMany({
+      where: { pollId: { in: [pollA.id, pollB.id] } },
+      select: { pollId: true, voterId: true },
+    });
+    const votersA = new Set(
+      votes.filter((v) => v.pollId === pollA.id).map((v) => v.voterId),
+    );
+    const votersB = new Set(
+      votes.filter((v) => v.pollId === pollB.id).map((v) => v.voterId),
+    );
+    let both = 0;
+    for (const voterId of votersA) {
+      if (votersB.has(voterId)) both++;
+    }
+    return {
+      pollA: pollA.question,
+      pollB: pollB.question,
+      onlyA: votersA.size - both,
+      onlyB: votersB.size - both,
+      both,
+    };
+  }
+
   private async assertOwnedByCaller(authUser: AuthUser, id: number) {
     const campaign = await this.prisma.campaign.findUnique({ where: { id } });
     if (!campaign) {
