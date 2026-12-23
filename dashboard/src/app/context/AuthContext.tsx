@@ -12,6 +12,7 @@ import {
   apiFetch,
   setToken as persistToken,
   getToken,
+  isRememberedToken,
   getSessionItem,
   setSessionItem,
   clearSessionItem,
@@ -52,6 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (token && storedUser && storedSchool) {
       setUser(JSON.parse(storedUser));
       setSchool(JSON.parse(storedSchool));
+      // Re-assert the cross-port "signed in" cookie for sessions that were
+      // already active before that cookie existed, or that outlived it
+      // somehow — otherwise the marketing site never finds out.
+      persistToken(token, isRememberedToken());
     }
     setIsLoading(false);
   }, []);
