@@ -59,11 +59,16 @@ export default function NewBlogPostPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-6">New Blog Post</h1>
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+          Blog
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">New Blog Post</h1>
+      </div>
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="bg-white rounded-xl shadow-md border border-gray-200 p-6"
+        className="card-surface rounded-xl p-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
@@ -114,7 +119,7 @@ export default function NewBlogPostPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-6 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2.5 text-sm"
+          className="mt-6 btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition-transform hover:-translate-y-0.5"
         >
           {isSubmitting ? "Saving..." : "Save Post"}
         </button>

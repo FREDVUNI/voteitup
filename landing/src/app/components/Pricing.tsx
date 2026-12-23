@@ -116,7 +116,7 @@ export const Pricing = () => {
                 </div>
                 <a
                   href={isLoggedIn ? DASHBOARD_URL : REGISTER_URL}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-full active:scale-95 transition-all"
+                  className="btn-gradient text-white font-bold py-3 px-4 rounded-full active:scale-95 transition-all"
                 >
                   {isLoggedIn ? "Go to Dashboard" : "Select Plan"}
                 </a>

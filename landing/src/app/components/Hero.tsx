@@ -50,7 +50,7 @@ export const Hero = () => {
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4 justify-center md:justify-start">
             <a
               href={isLoggedIn ? DASHBOARD_URL : REGISTER_URL}
-              className="flex items-center justify-center px-8 py-3 text-base font-medium rounded-full text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 md:py-4 md:text-lg transition-all"
+              className="flex items-center justify-center px-8 py-3 text-base font-medium rounded-full text-white btn-gradient active:scale-95 md:py-4 md:text-lg transition-all"
             >
               {isLoggedIn ? "Go to Dashboard" : "Get started"}
             </a>

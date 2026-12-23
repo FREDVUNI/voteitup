@@ -72,7 +72,7 @@ export const Navbar = () => {
           {isLoggedIn ? (
             <a
               href={DASHBOARD_URL}
-              className="px-5 py-1.5 text-base rounded-full text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all"
+              className="px-5 py-1.5 text-base rounded-full text-white btn-gradient active:scale-95 transition-all"
             >
               Go to Dashboard
             </a>
@@ -86,7 +86,7 @@ export const Navbar = () => {
               </a>
               <a
                 href={REGISTER_URL}
-                className="px-5 py-1.5 text-base rounded-full text-white bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition-all"
+                className="px-5 py-1.5 text-base rounded-full text-white btn-gradient active:scale-95 transition-all"
               >
                 Get Started
               </a>
@@ -172,7 +172,7 @@ export const Navbar = () => {
                 <a
                   href={DASHBOARD_URL}
                   onClick={() => setIsOpen(false)}
-                  className="inline-block px-5 py-1.5 rounded-full text-white bg-indigo-600 hover:bg-indigo-700"
+                  className="inline-block px-5 py-1.5 rounded-full text-white btn-gradient"
                 >
                   Go to Dashboard
                 </a>
@@ -192,7 +192,7 @@ export const Navbar = () => {
                   <a
                     href={REGISTER_URL}
                     onClick={() => setIsOpen(false)}
-                    className="inline-block px-5 py-1.5 rounded-full text-white bg-indigo-600 hover:bg-indigo-700"
+                    className="inline-block px-5 py-1.5 rounded-full text-white btn-gradient"
                   >
                     Get Started
                   </a>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
+import PageLoader from "../components/Spinner";
 import { useAuth } from "../context/AuthContext";
 
 export default function DashboardLayout({
@@ -23,14 +24,14 @@ export default function DashboardLayout({
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gray-100 text-gray-500">
-        Loading...
+      <div className="flex h-screen items-center justify-center bg-app-wash">
+        <PageLoader label="Loading..." />
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-app-wash">
       <Sidebar
         isSidebarOpen={isSidebarOpen}
         setIsSidebarOpen={setIsSidebarOpen}

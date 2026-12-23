@@ -74,12 +74,17 @@ export default function SettingsPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
-      <h1 className="text-2xl font-semibold text-gray-900">Settings</h1>
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+          Account
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Settings</h1>
+      </div>
 
       <div className="space-y-6">
-        <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+        <div className="card-surface rounded-xl overflow-hidden">
           <div className="flex items-center gap-4 border-b border-gray-100 px-6 py-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-semibold text-white">
               {user ? initials(user.name) : ""}
             </span>
             <div className="min-w-0">
@@ -120,10 +125,10 @@ export default function SettingsPage() {
           </dl>
         </div>
 
-        <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+        <div className="card-surface rounded-xl overflow-hidden">
           <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100">
-              <KeyRound className="h-4 w-4 text-indigo-600" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600">
+              <KeyRound className="h-4 w-4 text-white" />
             </span>
             <div>
               <h2 className="text-sm font-semibold text-gray-900">Change Password</h2>
@@ -173,7 +178,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={isSavingPassword}
-              className="mt-5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2.5 text-sm"
+              className="mt-5 btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition-transform hover:-translate-y-0.5"
             >
               {isSavingPassword ? "Saving..." : "Update Password"}
             </button>

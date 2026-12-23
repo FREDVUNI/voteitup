@@ -45,7 +45,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-app-wash px-4 py-12">
       <div className="w-full max-w-md">
         <Link
           href={LANDING_URL}
@@ -60,8 +60,8 @@ export default function RegisterPage() {
           />
           <span className="text-2xl font-bold">VoteItUp</span>
         </Link>
-        <div className="bg-white rounded-lg shadow p-8">
-        <h1 className="text-2xl font-semibold text-gray-900">
+        <div className="card-surface rounded-2xl p-8">
+        <h1 className="text-2xl font-bold text-gray-900">
           Register your school
         </h1>
         <p className="mt-1 text-sm text-gray-500">
@@ -176,7 +176,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={isSubmitting || !agreedToTerms}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md py-2 transition"
+            className="w-full btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg py-2 transition-transform hover:-translate-y-0.5"
           >
             {isSubmitting ? "Creating account..." : "Create account"}
           </button>

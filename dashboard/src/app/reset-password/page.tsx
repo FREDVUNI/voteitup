@@ -51,7 +51,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-app-wash px-4">
       <div className="w-full max-w-md">
         <Link
           href={LANDING_URL}
@@ -66,8 +66,8 @@ function ResetPasswordForm() {
           />
           <span className="text-2xl font-bold">VoteItUp</span>
         </Link>
-        <div className="bg-white rounded-lg shadow p-8">
-          <h1 className="text-2xl font-semibold text-gray-900">
+        <div className="card-surface rounded-2xl p-8">
+          <h1 className="text-2xl font-bold text-gray-900">
             Choose a new password
           </h1>
           <p className="mt-1 text-sm text-gray-500">
@@ -126,7 +126,7 @@ function ResetPasswordForm() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md py-2.5 transition"
+                className="w-full btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg py-2.5 transition-transform hover:-translate-y-0.5"
               >
                 {isSubmitting ? "Resetting..." : "Reset password"}
               </button>

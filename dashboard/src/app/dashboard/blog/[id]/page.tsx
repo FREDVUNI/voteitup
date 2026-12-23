@@ -30,7 +30,7 @@ export default function BlogPostPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-8">
-      <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+      <div className="card-surface rounded-xl p-6">
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">{post.title}</h1>

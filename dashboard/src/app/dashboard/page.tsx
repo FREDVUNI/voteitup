@@ -174,9 +174,14 @@ export default function DashboardOverview() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-6">
-        Dashboard Overview
-      </h1>
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+          Overview
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+          {isAdmin ? `Welcome back, ${user?.name ?? ""}` : "Your Dashboard"}
+        </h1>
+      </div>
 
       {error && (
         <div className="mb-4 flex items-center gap-3 rounded-md bg-red-50 border border-red-100 px-4 py-3">
@@ -190,16 +195,16 @@ export default function DashboardOverview() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-6">
         {stats.map((item) => (
           <Link
             key={item.name}
             href={item.href}
-            className="bg-white rounded-xl shadow-md hover:shadow-xl border border-gray-200 p-5 transition-all duration-200 hover:-translate-y-0.5"
+            className="card-surface rounded-xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgba(15,23,42,0.04),0_18px_32px_-10px_rgba(79,70,229,0.28)]"
           >
             <div className="flex items-center gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100">
-                <item.icon className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-[0_6px_14px_-4px_rgba(99,102,241,0.55)]">
+                <item.icon className="h-5 w-5 text-white" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 truncate">
@@ -215,9 +220,9 @@ export default function DashboardOverview() {
       </div>
 
       {isAdmin && (votesByCampaign.length > 0 || voterSignupSeries.length > 0) && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           {votesByCampaign.length > 0 && (
-            <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+            <div className="card-surface rounded-xl p-6">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
                 Votes by Campaign
               </h2>
@@ -225,7 +230,7 @@ export default function DashboardOverview() {
             </div>
           )}
           {voterSignupSeries.length > 0 && (
-            <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+            <div className="card-surface rounded-xl p-6">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
                 Voter Signups (last 14 days)
               </h2>
@@ -236,50 +241,50 @@ export default function DashboardOverview() {
       )}
 
       {isAdmin ? (
-        <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+        <div className="card-surface rounded-xl p-6">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
             Quick Actions
           </h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <Link
               href="/dashboard/campaigns/new"
-              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-indigo-50/60 hover:border-indigo-200 transition-colors"
             >
               <PlusCircle className="h-4 w-4 shrink-0 text-indigo-600" />
               Create New Campaign
             </Link>
             <Link
               href="/dashboard/blog/new"
-              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-indigo-50/60 hover:border-indigo-200 transition-colors"
             >
-              <PenSquare className="h-4 w-4 shrink-0 text-purple-600" />
+              <PenSquare className="h-4 w-4 shrink-0 text-indigo-600" />
               Write Blog Post
             </Link>
             <Link
               href="/dashboard/polls"
-              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-indigo-50/60 hover:border-indigo-200 transition-colors"
             >
-              <BarChart3 className="h-4 w-4 shrink-0 text-violet-600" />
+              <BarChart3 className="h-4 w-4 shrink-0 text-indigo-600" />
               View Results
             </Link>
             <Link
               href="/dashboard/voters"
-              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-indigo-50/60 hover:border-indigo-200 transition-colors"
             >
-              <GraduationCap className="h-4 w-4 shrink-0 text-fuchsia-600" />
+              <GraduationCap className="h-4 w-4 shrink-0 text-indigo-600" />
               Manage Voters
             </Link>
             <Link
               href="/dashboard/settings"
-              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-colors"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 hover:bg-indigo-50/60 hover:border-indigo-200 transition-colors"
             >
-              <Settings className="h-4 w-4 shrink-0 text-slate-600" />
+              <Settings className="h-4 w-4 shrink-0 text-indigo-600" />
               Manage Settings
             </Link>
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+        <div className="card-surface rounded-xl p-6">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
             Vote Now
           </h2>
@@ -316,7 +321,7 @@ export default function DashboardOverview() {
         </div>
       )}
 
-      <div className="mt-8 bg-white rounded-xl shadow-md border border-gray-200 p-6">
+      <div className="mt-6 card-surface rounded-xl p-6">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
           Recent Activity
         </h2>
@@ -333,8 +338,8 @@ export default function DashboardOverview() {
             {recentActivity.map((item) => (
               <li key={item.key} className="py-3">
                 <div className="flex space-x-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100">
-                    <item.icon className="h-4 w-4 text-indigo-600" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600">
+                    <item.icon className="h-4 w-4 text-white" />
                   </div>
                   <div className="flex-1 space-y-0.5 min-w-0">
                     <div className="flex items-center justify-between gap-3">

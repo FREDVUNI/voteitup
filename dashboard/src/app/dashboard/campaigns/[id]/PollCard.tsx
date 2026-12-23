@@ -44,7 +44,7 @@ export default function PollCard({
   }
 
   return (
-    <div className="border border-gray-200 rounded-md p-4">
+    <div className="border border-indigo-100 bg-indigo-50/20 rounded-lg p-4">
       <p className="font-medium text-gray-900">{poll.question}</p>
 
       {error && <p className="text-sm text-red-600 mt-1">{error}</p>}
@@ -92,7 +92,7 @@ export default function PollCard({
                 </div>
                 <div className="mt-1 h-2 rounded bg-gray-100 overflow-hidden">
                   <div
-                    className="h-full bg-indigo-500"
+                    className="h-full bg-gradient-to-r from-indigo-500 to-violet-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>

@@ -71,7 +71,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         }`}
       />
       <div
-        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 max-w-[85%] flex-col bg-gray-900 p-4 text-white shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 max-w-[85%] flex-col bg-gradient-to-b from-[#1a1530] via-[#161229] to-[#0f0c1f] p-4 text-white shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -99,13 +99,13 @@ const Sidebar: React.FC<SidebarProps> = ({
           </Link>
           <button
             aria-label="Close sidebar"
-            className="lg:hidden text-gray-400 hover:text-white rounded-md p-1 hover:bg-gray-800 transition-colors"
+            className="lg:hidden text-gray-400 hover:text-white rounded-md p-1 hover:bg-white/10 transition-colors"
             onClick={() => setIsSidebarOpen(false)}
           >
             <X className="h-5 w-5" />
           </button>
         </div>
-        <ul className="flex-1 overflow-y-auto">
+        <ul className="flex-1 overflow-y-auto space-y-1">
           {navItems.map((item) => {
             const isActive =
               item.href === "/dashboard"
@@ -116,31 +116,31 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <Link
                   href={item.href}
                   onClick={() => setIsSidebarOpen(false)}
-                  className={`flex items-center gap-2 py-2 px-4 rounded mb-1 transition ${
+                  className={`flex items-center gap-2.5 py-2 px-4 rounded-lg transition-all ${
                     isActive
-                      ? "bg-indigo-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-[0_8px_20px_-6px_rgba(124,58,237,0.6)]"
+                      : "text-gray-400 hover:bg-white/5 hover:text-white"
                   }`}
                 >
                   <item.icon className="h-4 w-4" />
-                  {item.label}
+                  <span className="text-sm font-medium">{item.label}</span>
                 </Link>
               </li>
             );
           })}
         </ul>
-        <div className="border-t border-gray-800 pt-4 shrink-0">
+        <div className="border-t border-white/10 pt-4 shrink-0">
           {user && (
-            <p className="text-xs text-gray-400 truncate mb-2">
+            <p className="text-xs text-gray-500 truncate mb-2">
               Signed in as {user.name}
             </p>
           )}
           <button
             onClick={handleLogout}
-            className="flex items-center gap-2 w-full py-2 px-4 rounded text-gray-300 hover:bg-gray-800 hover:text-white transition"
+            className="flex items-center gap-2.5 w-full py-2 px-4 rounded-lg text-gray-400 hover:bg-white/5 hover:text-white transition-all"
           >
             <LogOut className="h-4 w-4" />
-            Log out
+            <span className="text-sm font-medium">Log out</span>
           </button>
         </div>
       </div>

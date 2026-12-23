@@ -127,10 +127,13 @@ export default function CampaignDetailPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
-      <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+      <div className="card-surface rounded-xl p-6">
         <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">
+            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+              Campaign
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
               {campaign.title}
             </h1>
             {campaign.description && (
@@ -159,7 +162,7 @@ export default function CampaignDetailPage() {
 
       <div className={`grid grid-cols-1 gap-6 ${isAdmin ? "lg:grid-cols-3" : ""}`}>
         <div
-          className={`bg-white rounded-xl shadow-md border border-gray-200 p-6 ${
+          className={`card-surface rounded-xl p-6 ${
             isAdmin ? "lg:col-span-2" : ""
           }`}
         >
@@ -185,7 +188,7 @@ export default function CampaignDetailPage() {
         </div>
 
         {isAdmin && (
-          <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6 h-fit">
+          <div className="card-surface rounded-xl p-6 h-fit">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
               Add a Poll
             </h2>
@@ -231,7 +234,7 @@ export default function CampaignDetailPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2"
+                className="w-full btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg px-4 py-2.5 transition-transform hover:-translate-y-0.5"
               >
                 {isSubmitting ? "Adding..." : "Add Poll"}
               </button>
@@ -241,7 +244,7 @@ export default function CampaignDetailPage() {
       </div>
 
       {participation && (
-        <div className="bg-white rounded-xl shadow-md border border-gray-200 p-6">
+        <div className="card-surface rounded-xl p-6">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
             Voter Overlap
           </h2>

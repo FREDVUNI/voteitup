@@ -115,19 +115,24 @@ export default function VotersPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-gray-900">Voters</h1>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+            Voters
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">All Voters</h1>
+        </div>
         <Link
           href="/dashboard/voters/new"
-          className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-md px-4 py-2 text-sm font-medium"
+          className="btn-gradient shrink-0 text-white rounded-lg px-4 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
         >
           Add Voter
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+      <div className="card-surface rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
-          <h2 className="text-sm font-semibold text-gray-900 shrink-0">All Voters</h2>
+          <h2 className="text-sm font-semibold text-gray-900 shrink-0">Directory</h2>
           <span className="text-xs text-gray-500 tabular-nums shrink-0">
             {voters?.length ?? 0} total
           </span>
@@ -173,7 +178,7 @@ export default function VotersPage() {
           <>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+                <thead className="bg-indigo-50/50">
                   <tr>
                     <SortableTh
                       label="Name"

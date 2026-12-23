@@ -87,13 +87,16 @@ export default function EditCampaignPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-6">
-        Edit Campaign
-      </h1>
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+          Campaigns
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Edit Campaign</h1>
+      </div>
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="bg-white rounded-xl shadow-md border border-gray-200 p-6"
+        className="card-surface rounded-xl p-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           <div className="md:col-span-2 xl:col-span-3">
@@ -158,7 +161,7 @@ export default function EditCampaignPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-medium rounded-md px-4 py-2.5 text-sm"
+            className="btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition-transform hover:-translate-y-0.5"
           >
             {isSubmitting ? "Saving..." : "Save Changes"}
           </button>

@@ -63,20 +63,23 @@ export default function PricingAdminPage() {
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Pricing</h1>
+          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+            Super Admin
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Pricing</h1>
           <p className="mt-1 text-sm text-gray-500">
             These plans are shown live on the public pricing page.
           </p>
         </div>
         <Link
           href="/dashboard/admin/pricing/new"
-          className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-md px-4 py-2 text-sm font-medium"
+          className="btn-gradient shrink-0 text-white rounded-lg px-4 py-2.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
         >
           New Plan
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+      <div className="card-surface rounded-xl overflow-hidden">
         {error && <p className="text-red-600 px-5 py-4">{error}</p>}
 
         {!error && plans === null && <PageLoader label="Loading plans..." />}
@@ -97,7 +100,7 @@ export default function PricingAdminPage() {
         {plans !== null && plans.length > 0 && (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+              <thead className="bg-indigo-50/50">
                 <tr>
                   <th scope="col" className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Plan
