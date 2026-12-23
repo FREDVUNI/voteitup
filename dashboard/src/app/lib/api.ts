@@ -32,6 +32,13 @@ export function getToken(): string | null {
   return sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY);
 }
 
+// Which storage the current token actually lives in — i.e. was this a
+// "remember me" login (localStorage) or not (sessionStorage).
+export function isRememberedToken(): boolean {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(TOKEN_KEY) !== null;
+}
+
 export function setToken(token: string | null, remember = true) {
   if (typeof window === "undefined") return;
   localStorage.removeItem(TOKEN_KEY);
