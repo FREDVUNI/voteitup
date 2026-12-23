@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { Info, KeyRound, Mail, School, ShieldCheck } from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
+import { Copy, Info, KeyRound, Mail, RefreshCw, School, ShieldCheck, Users } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -34,6 +34,52 @@ export default function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [isSavingPassword, setIsSavingPassword] = useState(false);
+
+  const isAdmin = user?.role === "SCHOOL_ADMIN";
+  const [joinCode, setJoinCode] = useState<string | null>(null);
+  const [isRegenerating, setIsRegenerating] = useState(false);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    apiFetch<{ joinCode: string }>("/schools/join-code")
+      .then((result) => setJoinCode(result.joinCode))
+      .catch(() => {});
+  }, [isAdmin]);
+
+  async function handleCopyJoinCode() {
+    if (!joinCode) return;
+    try {
+      await navigator.clipboard.writeText(joinCode);
+      showSuccess("Join code copied.");
+    } catch {
+      showError("Could not copy to clipboard.");
+    }
+  }
+
+  async function handleRegenerateJoinCode() {
+    if (
+      !window.confirm(
+        "Regenerate the join code? The current code will stop working immediately.",
+      )
+    ) {
+      return;
+    }
+    setIsRegenerating(true);
+    try {
+      const result = await apiFetch<{ joinCode: string }>(
+        "/schools/join-code/regenerate",
+        { method: "POST" },
+      );
+      setJoinCode(result.joinCode);
+      showSuccess("Join code regenerated.");
+    } catch (err) {
+      showError(
+        err instanceof ApiError ? err.message : "Could not regenerate the join code.",
+      );
+    } finally {
+      setIsRegenerating(false);
+    }
+  }
 
   async function handleChangePassword(e: FormEvent) {
     e.preventDefault();
@@ -124,6 +170,43 @@ export default function SettingsPage() {
             </div>
           </dl>
         </div>
+
+        {isAdmin && (
+          <div className="card-surface overflow-hidden">
+            <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50">
+                <Users className="h-4 w-4 text-indigo-600" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900">Voter Sign-up</h2>
+                <p className="text-xs text-gray-500">
+                  Share this code so students can create their own account.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 p-6">
+              <span className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 font-mono text-lg font-semibold tracking-[0.2em] text-gray-900">
+                {joinCode ?? "......."}
+              </span>
+              <button
+                onClick={handleCopyJoinCode}
+                disabled={!joinCode}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+              >
+                <Copy className="h-3.5 w-3.5" />
+                Copy
+              </button>
+              <button
+                onClick={handleRegenerateJoinCode}
+                disabled={!joinCode || isRegenerating}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${isRegenerating ? "animate-spin" : ""}`} />
+                Regenerate
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="card-surface overflow-hidden">
           <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-4">

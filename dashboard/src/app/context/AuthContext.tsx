@@ -36,6 +36,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login: (email: string, password: string, remember?: boolean) => Promise<void>;
   registerSchool: (input: RegisterSchoolInput) => Promise<void>;
+  verifyEmail: (token: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -91,6 +92,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [persistSession],
   );
 
+  const verifyEmail = useCallback(
+    async (token: string) => {
+      const session = await apiFetch<AuthSession>("/auth/verify-email", {
+        method: "POST",
+        body: JSON.stringify({ token }),
+      });
+      persistSession(session, true);
+    },
+    [persistSession],
+  );
+
   const logout = useCallback(() => {
     persistToken(null);
     clearSessionItem(USER_KEY);
@@ -108,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!user,
         login,
         registerSchool,
+        verifyEmail,
         logout,
       }}
     >

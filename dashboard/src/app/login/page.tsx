@@ -139,6 +139,12 @@ export default function LoginPage() {
             Register your school
           </Link>
         </p>
+        <p className="mt-2 text-center text-sm text-gray-500">
+          Student or voter?{" "}
+          <Link href="/signup" className="text-indigo-600 hover:underline">
+            Create your account
+          </Link>
+        </p>
         </div>
       </div>
     </div>
