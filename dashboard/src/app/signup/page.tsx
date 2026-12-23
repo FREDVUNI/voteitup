@@ -6,6 +6,8 @@ import Image from "next/image";
 import { apiFetch, ApiError } from "../lib/api";
 import { LANDING_URL } from "../lib/config";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function VoterSignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -24,6 +26,22 @@ export default function VoterSignupPage() {
 
     if (honeypot) {
       // Silently drop likely-bot submissions (hidden field real users never fill in).
+      return;
+    }
+    if (!name.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (!email.trim() || !EMAIL_PATTERN.test(email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (!joinCode.trim()) {
+      setError("Please enter your school's join code.");
       return;
     }
 
@@ -108,14 +126,13 @@ export default function VoterSignupPage() {
                 Ask your school admin for your school&apos;s join code.
               </p>
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">
                     Your name
                   </label>
                   <input
                     type="text"
-                    required
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
@@ -131,7 +148,6 @@ export default function VoterSignupPage() {
                   </label>
                   <input
                     type="email"
-                    required
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
@@ -147,8 +163,6 @@ export default function VoterSignupPage() {
                   </label>
                   <input
                     type="password"
-                    required
-                    minLength={8}
                     value={password}
                     onChange={(e) => {
                       setPassword(e.target.value);
@@ -164,7 +178,6 @@ export default function VoterSignupPage() {
                   </label>
                   <input
                     type="text"
-                    required
                     value={joinCode}
                     onChange={(e) => {
                       setJoinCode(e.target.value.toUpperCase());

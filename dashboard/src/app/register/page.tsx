@@ -8,6 +8,8 @@ import { useAuth } from "../context/AuthContext";
 import { ApiError } from "../lib/api";
 import { LANDING_URL } from "../lib/config";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function RegisterPage() {
   const { registerSchool } = useAuth();
   const router = useRouter();
@@ -26,6 +28,22 @@ export default function RegisterPage() {
 
     if (honeypot) {
       // Silently drop likely-bot submissions (hidden field real users never fill in).
+      return;
+    }
+    if (!schoolName.trim()) {
+      setError("Please enter your school's name.");
+      return;
+    }
+    if (!adminName.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (!email.trim() || !EMAIL_PATTERN.test(email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
     if (!agreedToTerms) {
@@ -68,14 +86,13 @@ export default function RegisterPage() {
           Creates your school&apos;s account and your admin login.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700">
               School name
             </label>
             <input
               type="text"
-              required
               value={schoolName}
               onChange={(e) => {
                 setSchoolName(e.target.value);
@@ -91,7 +108,6 @@ export default function RegisterPage() {
             </label>
             <input
               type="text"
-              required
               value={adminName}
               onChange={(e) => {
                 setAdminName(e.target.value);
@@ -107,7 +123,6 @@ export default function RegisterPage() {
             </label>
             <input
               type="email"
-              required
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -123,8 +138,6 @@ export default function RegisterPage() {
             </label>
             <input
               type="password"
-              required
-              minLength={8}
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
