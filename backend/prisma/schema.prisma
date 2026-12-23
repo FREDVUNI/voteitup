@@ -28,9 +28,10 @@ model School {
   slug      String   @unique
   createdAt DateTime @default(now())
 
-  users     User[]
-  campaigns Campaign[]
-  posts     BlogPost[]
+  users         User[]
+  campaigns     Campaign[]
+  posts         BlogPost[]
+  conversations Conversation[]
 }
 
 model User {
@@ -46,8 +47,11 @@ model User {
 
   createdCampaigns   Campaign[]          @relation("CampaignCreatedBy")
   blogPosts          BlogPost[]
+  comments           Comment[]
   votes              Vote[]
   passwordResetTokens PasswordResetToken[]
+  conversationsAsVoter Conversation[]    @relation("ConversationVoter")
+  sentMessages         Message[]         @relation("MessageSender")
 }
 
 model PasswordResetToken {
@@ -135,7 +139,50 @@ model BlogPost {
   authorId Int
   author   User @relation(fields: [authorId], references: [id])
 
+  comments Comment[]
+
   @@unique([schoolId, slug])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+
+  postId Int
+  post   BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  authorId Int
+  author   User @relation(fields: [authorId], references: [id])
+}
+
+model Conversation {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schoolId Int
+  school   School @relation(fields: [schoolId], references: [id])
+
+  voterId Int
+  voter   User @relation("ConversationVoter", fields: [voterId], references: [id])
+
+  messages Message[]
+
+  @@unique([schoolId, voterId])
+}
+
+model Message {
+  id        Int       @id @default(autoincrement())
+  body      String
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  conversationId Int
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  senderId Int
+  sender   User @relation("MessageSender", fields: [senderId], references: [id])
 }
 
 model Plan {

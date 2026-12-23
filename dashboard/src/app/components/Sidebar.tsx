@@ -10,6 +10,7 @@ import {
   Vote,
   GraduationCap,
   Tag,
+  MessageCircle,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,6 +27,7 @@ const baseNavItems = [
   { href: "/dashboard/campaigns", label: "Campaigns", icon: Users },
   { href: "/dashboard/polls", label: "Polls", icon: Vote },
   { href: "/dashboard/blog", label: "Blog Posts", icon: FileText },
+  { href: "/dashboard/messages", label: "Messages", icon: MessageCircle },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
@@ -36,6 +38,7 @@ const voterNavItem = {
 };
 
 const superAdminNavItems = [
+  { href: "/dashboard/admin/users", label: "Users", icon: Users },
   { href: "/dashboard/admin/pricing", label: "Pricing", icon: Tag },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];

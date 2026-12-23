@@ -79,7 +79,7 @@ export default function NewBlogPostPage() {
           published,
         }),
       });
-      router.replace(`/dashboard/blog/${post.id}`);
+      router.replace(`/dashboard/blog/${post.slug}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
       setIsSubmitting(false);

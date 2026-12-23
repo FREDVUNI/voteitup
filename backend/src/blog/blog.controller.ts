@@ -26,6 +26,7 @@ import { AuthUser } from '../common/types/auth-user';
 import { BlogService } from './blog.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
 
 const COVER_IMAGE_DIR = join(process.cwd(), 'uploads', 'blog');
 const ALLOWED_IMAGE_TYPES = /^image\/(jpeg|png|gif|webp)$/;
@@ -43,9 +44,40 @@ export class BlogController {
     return this.blogService.list(user);
   }
 
+  @Get('slug/:slug')
+  getBySlug(@CurrentUser() user: AuthUser, @Param('slug') slug: string) {
+    return this.blogService.getBySlug(user, slug);
+  }
+
   @Get(':id')
   getOne(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number) {
     return this.blogService.getOne(user, id);
+  }
+
+  @Get(':id/comments')
+  listComments(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.blogService.listComments(user, id);
+  }
+
+  @Post(':id/comments')
+  createComment(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: CreateCommentDto,
+  ) {
+    return this.blogService.createComment(user, id, dto);
+  }
+
+  @Delete(':id/comments/:commentId')
+  removeComment(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('commentId', ParseIntPipe) commentId: number,
+  ) {
+    return this.blogService.removeComment(user, id, commentId);
   }
 
   @Post()

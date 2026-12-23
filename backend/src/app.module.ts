@@ -10,6 +10,7 @@ import { VotesModule } from './votes/votes.module';
 import { BlogModule } from './blog/blog.module';
 import { ContactModule } from './contact/contact.module';
 import { PlansModule } from './plans/plans.module';
+import { MessagesModule } from './messages/messages.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { PlansModule } from './plans/plans.module';
     BlogModule,
     ContactModule,
     PlansModule,
+    MessagesModule,
   ],
   controllers: [AppController],
 })

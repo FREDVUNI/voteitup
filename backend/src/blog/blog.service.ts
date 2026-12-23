@@ -7,6 +7,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/types/auth-user';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
+import { CreateCommentDto } from './dto/create-comment.dto';
 
 function slugify(title: string): string {
   return (
@@ -30,7 +31,10 @@ export class BlogService {
         ...(isAdmin ? {} : { published: true }),
       },
       orderBy: { createdAt: 'desc' },
-      include: { author: { select: { name: true } } },
+      include: {
+        author: { select: { name: true } },
+        _count: { select: { comments: true } },
+      },
     });
   }
 
@@ -40,6 +44,56 @@ export class BlogService {
       throw new NotFoundException('Post not found');
     }
     return post;
+  }
+
+  async getBySlug(authUser: AuthUser, slug: string) {
+    const post = await this.prisma.blogPost.findFirst({
+      where: { slug, schoolId: authUser.schoolId },
+      include: {
+        author: { select: { name: true } },
+        _count: { select: { comments: true } },
+      },
+    });
+    if (!post || (!post.published && authUser.role !== 'SCHOOL_ADMIN')) {
+      throw new NotFoundException('Post not found');
+    }
+    return post;
+  }
+
+  async listComments(authUser: AuthUser, postId: number) {
+    await this.getOne(authUser, postId);
+    return this.prisma.comment.findMany({
+      where: { postId },
+      orderBy: { createdAt: 'asc' },
+      include: { author: { select: { id: true, name: true, role: true } } },
+    });
+  }
+
+  async createComment(authUser: AuthUser, postId: number, dto: CreateCommentDto) {
+    await this.getOne(authUser, postId);
+    return this.prisma.comment.create({
+      data: {
+        content: dto.content,
+        postId,
+        authorId: authUser.sub,
+      },
+      include: { author: { select: { id: true, name: true, role: true } } },
+    });
+  }
+
+  async removeComment(authUser: AuthUser, postId: number, commentId: number) {
+    await this.getOne(authUser, postId);
+    const comment = await this.prisma.comment.findFirst({
+      where: { id: commentId, postId },
+    });
+    if (!comment) {
+      throw new NotFoundException('Comment not found');
+    }
+    if (comment.authorId !== authUser.sub && authUser.role !== 'SCHOOL_ADMIN') {
+      throw new ForbiddenException('You can only delete your own comments');
+    }
+    await this.prisma.comment.delete({ where: { id: commentId } });
+    return { success: true };
   }
 
   async create(authUser: AuthUser, dto: CreatePostDto) {

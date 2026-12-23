@@ -13,7 +13,7 @@ const inputClass =
 const labelClass = "block text-sm font-semibold text-gray-700";
 
 export default function EditBlogPostPage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const { user, isLoading } = useAuth();
 
@@ -59,7 +59,7 @@ export default function EditBlogPostPage() {
   }, [isLoading, user, router]);
 
   useEffect(() => {
-    apiFetch<BlogPost>(`/blog/${id}`)
+    apiFetch<BlogPost>(`/blog/slug/${slug}`)
       .then((p) => {
         setPost(p);
         setTitle(p.title);
@@ -69,11 +69,12 @@ export default function EditBlogPostPage() {
         setPublished(p.published);
       })
       .catch(() => setError("Could not load this post."));
-  }, [id]);
+  }, [slug]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!post) return;
 
     if (!title.trim()) {
       setError("Please enter a title.");
@@ -86,7 +87,7 @@ export default function EditBlogPostPage() {
 
     setIsSubmitting(true);
     try {
-      await apiFetch(`/blog/${id}`, {
+      await apiFetch(`/blog/${post.id}`, {
         method: "PATCH",
         body: JSON.stringify({
           title: title.trim(),
@@ -96,7 +97,7 @@ export default function EditBlogPostPage() {
           published,
         }),
       });
-      router.replace(`/dashboard/blog/${id}`);
+      router.replace(`/dashboard/blog/${slug}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
       setIsSubmitting(false);
@@ -104,9 +105,9 @@ export default function EditBlogPostPage() {
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this post? This cannot be undone.")) return;
+    if (!confirm("Delete this post? This cannot be undone.") || !post) return;
     try {
-      await apiFetch(`/blog/${id}`, { method: "DELETE" });
+      await apiFetch(`/blog/${post.id}`, { method: "DELETE" });
       router.replace("/dashboard/blog");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not delete post");

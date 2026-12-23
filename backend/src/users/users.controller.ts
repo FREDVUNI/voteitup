@@ -23,6 +23,13 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 export class UsersController {
   constructor(private usersService: UsersService) {}
 
+  @Get()
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN')
+  listAll() {
+    return this.usersService.listAll();
+  }
+
   @Get('voters')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')

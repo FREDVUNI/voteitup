@@ -15,6 +15,20 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 export class UsersService {
   constructor(private prisma: PrismaService) {}
 
+  async listAll() {
+    return this.prisma.user.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+        school: { select: { id: true, name: true, slug: true } },
+      },
+    });
+  }
+
   async listVoters(authUser: AuthUser) {
     const voters = await this.prisma.user.findMany({
       where: { schoolId: authUser.schoolId, role: 'VOTER' },

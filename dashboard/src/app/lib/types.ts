@@ -81,6 +81,40 @@ export interface BlogPost {
   createdAt: string;
   updatedAt: string;
   author?: { name: string };
+  _count?: { comments: number };
+}
+
+export interface Comment {
+  id: number;
+  content: string;
+  createdAt: string;
+  postId: number;
+  authorId: number;
+  author: { id: number; name: string; role: Role };
+}
+
+export interface MessageSender {
+  id: number;
+  name: string;
+  role: Role;
+}
+
+export interface Message {
+  id: number;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
+  conversationId: number;
+  senderId: number;
+  sender: MessageSender;
+}
+
+export interface ConversationSummary {
+  id: number;
+  voter: { id: number; name: string; email: string };
+  updatedAt: string;
+  lastMessage: Message | null;
+  unreadCount: number;
 }
 
 export interface Voter {
@@ -88,4 +122,13 @@ export interface Voter {
   name: string;
   email: string;
   createdAt: string;
+}
+
+export interface PlatformUser {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  createdAt: string;
+  school: { id: number; name: string; slug: string } | null;
 }

@@ -2,13 +2,29 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ImageIcon, Pencil, Trash2 } from "lucide-react";
+import {
+  ImageIcon,
+  LayoutGrid,
+  List,
+  MessageCircle,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
 import { BlogPost } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import PageLoader from "../../components/Spinner";
 import TableSearch from "../../components/TableSearch";
+
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
 
 export default function BlogPage() {
   const { user } = useAuth();
@@ -18,6 +34,7 @@ export default function BlogPage() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   useEffect(() => {
     apiFetch<BlogPost[]>("/blog")
@@ -73,6 +90,155 @@ export default function BlogPage() {
         )}
       </div>
 
+      {!isAdmin && visiblePosts !== null && visiblePosts.length > 0 && (
+        <div className="flex items-center gap-3">
+          <div className="flex-1">
+            <TableSearch
+              value={query}
+              onChange={setQuery}
+              placeholder="Search posts..."
+              className="w-full"
+            />
+          </div>
+          <div className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white p-1 shrink-0">
+            <button
+              onClick={() => setViewMode("grid")}
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
+              className={`rounded-md p-1.5 transition-colors ${
+                viewMode === "grid"
+                  ? "bg-gray-900 text-white"
+                  : "text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              onClick={() => setViewMode("list")}
+              aria-label="List view"
+              aria-pressed={viewMode === "list"}
+              className={`rounded-md p-1.5 transition-colors ${
+                viewMode === "list"
+                  ? "bg-gray-900 text-white"
+                  : "text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              }`}
+            >
+              <List className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!isAdmin ? (
+        <div>
+          {error && <p className="text-red-600">{error}</p>}
+
+          {!error && visiblePosts === null && (
+            <div className="card-surface">
+              <PageLoader label="Loading posts..." />
+            </div>
+          )}
+
+          {visiblePosts !== null && visiblePosts.length === 0 && (
+            <p className="text-gray-500 card-surface px-5 py-6">
+              No blog posts have been published yet.
+            </p>
+          )}
+
+          {visiblePosts !== null && visiblePosts.length > 0 && filteredPosts.length === 0 && (
+            <p className="text-gray-500 card-surface px-5 py-6">
+              Nothing matches &ldquo;{query}&rdquo;.
+            </p>
+          )}
+
+          {filteredPosts.length > 0 && viewMode === "list" && (
+            <div className="space-y-5">
+              {filteredPosts.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/dashboard/blog/${post.slug}`}
+                  className="card-surface overflow-hidden block transition-shadow hover:shadow-lg"
+                >
+                  {post.coverImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={post.coverImageUrl}
+                      alt=""
+                      className="h-48 sm:h-64 w-full object-cover border-b border-gray-200"
+                    />
+                  ) : (
+                    <div className="flex h-48 sm:h-64 w-full items-center justify-center border-b border-gray-200 bg-gray-50 text-gray-300">
+                      <ImageIcon className="h-10 w-10" />
+                    </div>
+                  )}
+                  <div className="p-5 sm:p-6">
+                    <div className="flex items-center gap-2 text-xs text-gray-500 mb-2.5">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-semibold text-indigo-700">
+                        {initials(post.author?.name ?? "?")}
+                      </span>
+                      <span className="font-medium text-gray-700">
+                        {post.author?.name ?? "Unknown"}
+                      </span>
+                      <span>·</span>
+                      <span>{new Date(post.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <h2 className="text-lg font-bold text-gray-900">{post.title}</h2>
+                    {post.excerpt && (
+                      <p className="mt-1.5 text-sm text-gray-600 line-clamp-2">
+                        {post.excerpt}
+                      </p>
+                    )}
+                    <div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-gray-500">
+                      <MessageCircle className="h-4 w-4" />
+                      {post._count?.comments ?? 0} comment
+                      {(post._count?.comments ?? 0) === 1 ? "" : "s"}
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {filteredPosts.length > 0 && viewMode === "grid" && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+              {filteredPosts.map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/dashboard/blog/${post.slug}`}
+                  className="card-surface overflow-hidden group block"
+                >
+                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-gray-200 bg-gray-50">
+                    {post.coverImageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={post.coverImageUrl}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-gray-300">
+                        <ImageIcon className="h-8 w-8" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3.5">
+                    <h2 className="text-sm font-bold text-gray-900 line-clamp-2 leading-snug">
+                      {post.title}
+                    </h2>
+                    <div className="mt-2 flex items-center justify-between gap-2 text-xs text-gray-500">
+                      <span className="truncate">{post.author?.name ?? "Unknown"}</span>
+                      <span className="flex items-center gap-1 shrink-0">
+                        <MessageCircle className="h-3.5 w-3.5" />
+                        {post._count?.comments ?? 0}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
       <div className="card-surface overflow-hidden">
         {visiblePosts !== null && visiblePosts.length > 0 && (
           <div className="px-5 py-3 border-b border-gray-200">
@@ -155,7 +321,7 @@ export default function BlogPage() {
                         )}
                         <div className="min-w-0">
                           <Link
-                            href={`/dashboard/blog/${post.id}`}
+                            href={`/dashboard/blog/${post.slug}`}
                             className="text-sm font-semibold text-gray-900 hover:text-indigo-600"
                           >
                             {post.title}
@@ -188,7 +354,7 @@ export default function BlogPage() {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center justify-end gap-1">
                           <Link
-                            href={`/dashboard/blog/${post.id}/edit`}
+                            href={`/dashboard/blog/${post.slug}/edit`}
                             aria-label={`Edit ${post.title}`}
                             className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
                           >
@@ -212,6 +378,7 @@ export default function BlogPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
