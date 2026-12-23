@@ -43,6 +43,8 @@ export class BlogController {
   ) {}
 
   @Get()
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   list(
     @CurrentUser() user: AuthUser,
     @Query('page') page?: string,
@@ -58,16 +60,22 @@ export class BlogController {
   }
 
   @Get('slug/:slug')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   getBySlug(@CurrentUser() user: AuthUser, @Param('slug') slug: string) {
     return this.blogService.getBySlug(user, slug);
   }
 
   @Get(':id')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   getOne(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number) {
     return this.blogService.getOne(user, id);
   }
 
   @Get(':id/comments')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   listComments(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,
@@ -76,6 +84,8 @@ export class BlogController {
   }
 
   @Post(':id/comments')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   createComment(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,
@@ -85,6 +95,8 @@ export class BlogController {
   }
 
   @Delete(':id/comments/:commentId')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   removeComment(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,
@@ -94,6 +106,8 @@ export class BlogController {
   }
 
   @Post(':id/comments/:commentId/reactions')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   toggleReaction(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,
@@ -104,6 +118,8 @@ export class BlogController {
   }
 
   @Post('comment-attachments')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({

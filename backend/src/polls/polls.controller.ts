@@ -32,16 +32,22 @@ export class PollsController {
   }
 
   @Get('polls')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   list(@CurrentUser() user: AuthUser) {
     return this.pollsService.listForSchool(user);
   }
 
   @Get('polls/:id')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   getOne(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number) {
     return this.pollsService.getOne(user, id);
   }
 
   @Get('polls/:id/results')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN', 'VOTER')
   getResults(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,

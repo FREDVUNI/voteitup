@@ -7,7 +7,7 @@ import { apiFetch, ApiError } from "../../lib/api";
 import { BlogPost, Paginated } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import PageLoader from "../../components/Spinner";
+import PageLoader, { DotsLoader } from "../../components/Spinner";
 import TableSearch from "../../components/TableSearch";
 import Pagination from "../../components/Pagination";
 import BlogCoverPlaceholder from "../../components/BlogCoverPlaceholder";
@@ -29,6 +29,7 @@ export default function BlogPage() {
   const isAdmin = user?.role === "SCHOOL_ADMIN";
   const [data, setData] = useState<Paginated<BlogPost> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -49,12 +50,14 @@ export default function BlogPage() {
       pageSize: String(PAGE_SIZE),
     });
     if (debouncedQuery) params.set("q", debouncedQuery);
+    setIsLoading(true);
     apiFetch<Paginated<BlogPost>>(`/blog?${params.toString()}`)
       .then((result) => {
         setData(result);
         setError(null);
       })
-      .catch(() => setError("Could not load blog posts."));
+      .catch(() => setError("Could not load blog posts."))
+      .finally(() => setIsLoading(false));
   }
 
   useEffect(load, [page, debouncedQuery]);
@@ -141,7 +144,12 @@ export default function BlogPage() {
       )}
 
       {!isAdmin ? (
-        <div>
+        <div className="relative">
+          {isLoading && posts !== null && (
+            <div className="absolute inset-0 z-10 flex justify-center rounded-lg bg-white/60 pt-20 backdrop-blur-[1px]">
+              <DotsLoader />
+            </div>
+          )}
           {error && <p className="text-red-600">{error}</p>}
 
           {!error && posts === null && (
@@ -268,6 +276,7 @@ export default function BlogPage() {
                   page={page}
                   totalPages={totalPages}
                   onChange={setPage}
+                  disabled={isLoading}
                   className="-mx-5 sm:-mx-6 -mb-5 sm:-mb-6 mt-6 px-5 sm:px-6"
                 />
               )}
@@ -276,12 +285,22 @@ export default function BlogPage() {
 
           {posts !== null && posts.length > 0 && viewMode === "list" && (
             <div className="card-surface">
-              <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+              <Pagination
+                page={page}
+                totalPages={totalPages}
+                onChange={setPage}
+                disabled={isLoading}
+              />
             </div>
           )}
         </div>
       ) : (
-        <div className="card-surface overflow-hidden">
+        <div className="card-surface overflow-hidden relative">
+          {isLoading && posts !== null && (
+            <div className="absolute inset-0 z-10 flex justify-center bg-white/60 pt-20 backdrop-blur-[1px]">
+              <DotsLoader />
+            </div>
+          )}
           {posts !== null && (posts.length > 0 || debouncedQuery) && (
             <div className="px-5 py-3 border-b border-gray-200">
               <TableSearch
@@ -422,7 +441,12 @@ export default function BlogPage() {
             </div>
           )}
 
-          <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            onChange={setPage}
+            disabled={isLoading}
+          />
         </div>
       )}
     </div>
