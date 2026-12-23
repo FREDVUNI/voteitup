@@ -111,6 +111,9 @@ export default function PricingAdminPage() {
                   <th scope="col" className="hidden sm:table-cell px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Features
                   </th>
+                  <th scope="col" className="hidden md:table-cell px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Limits
+                  </th>
                   <th scope="col" className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Actions
                   </th>
@@ -130,6 +133,11 @@ export default function PricingAdminPage() {
                             Popular
                           </span>
                         )}
+                        {plan.isDefault && (
+                          <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                            Default
+                          </span>
+                        )}
                       </div>
                       {plan.description && (
                         <p className="text-sm text-gray-500 truncate max-w-xs">
@@ -142,6 +150,26 @@ export default function PricingAdminPage() {
                     </td>
                     <td className="hidden sm:table-cell px-5 py-3.5 text-sm text-gray-500">
                       {plan.features.length} feature{plan.features.length === 1 ? "" : "s"}
+                    </td>
+                    <td className="hidden md:table-cell px-5 py-3.5 text-xs text-gray-500 space-y-0.5">
+                      <p>
+                        {plan.maxVoters === null
+                          ? "Unlimited voters"
+                          : `${plan.maxVoters} voter${plan.maxVoters === 1 ? "" : "s"}`}
+                      </p>
+                      <p>
+                        {plan.maxActiveCampaigns === null
+                          ? "Unlimited campaigns"
+                          : `${plan.maxActiveCampaigns} active campaign${plan.maxActiveCampaigns === 1 ? "" : "s"}`}
+                      </p>
+                      <p className="text-gray-400">
+                        {[
+                          plan.blogEnabled ? "Blog" : null,
+                          plan.messagingEnabled ? "Messaging" : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ") || "No Blog/Messaging"}
+                      </p>
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1">

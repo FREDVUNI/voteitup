@@ -11,6 +11,8 @@ import {
   GraduationCap,
   Tag,
   MessageCircle,
+  School,
+  Mail,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,8 +42,10 @@ const voterNavItem = {
 
 const superAdminNavItems = [
   { href: "/dashboard", label: "Overview", icon: BarChart },
+  { href: "/dashboard/admin/schools", label: "Schools", icon: School },
   { href: "/dashboard/admin/users", label: "Users", icon: Users },
   { href: "/dashboard/admin/pricing", label: "Pricing", icon: Tag },
+  { href: "/dashboard/admin/contact", label: "Contact Messages", icon: Mail },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
@@ -56,11 +60,22 @@ const Sidebar: React.FC<SidebarProps> = ({
   const isAdmin = user?.role === "SCHOOL_ADMIN";
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
-  const navItems = isSuperAdmin
-    ? superAdminNavItems
-    : isAdmin
-      ? [...baseNavItems.slice(0, 3), voterNavItem, ...baseNavItems.slice(3)]
-      : baseNavItems;
+  const navItems = (
+    isSuperAdmin
+      ? superAdminNavItems
+      : isAdmin
+        ? [...baseNavItems.slice(0, 3), voterNavItem, ...baseNavItems.slice(3)]
+        : baseNavItems
+  ).filter((item) => {
+    if (item.href === "/dashboard/blog" && school?.plan?.blogEnabled === false)
+      return false;
+    if (
+      item.href === "/dashboard/messages" &&
+      school?.plan?.messagingEnabled === false
+    )
+      return false;
+    return true;
+  });
 
   function handleLogout() {
     logout();

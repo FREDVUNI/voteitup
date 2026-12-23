@@ -22,7 +22,7 @@ export default function Home() {
       <HowItWorks />
       <Features />
       <About />
-      <Pricing />
+      <Pricing /> 
       <CTA />
       <Contact />
       <Footer />

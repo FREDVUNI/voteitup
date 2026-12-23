@@ -79,4 +79,32 @@ export class MailService {
       'VoteItUp <no-reply@voteitup.app>';
     await this.transporter.sendMail({ from, to, subject, text });
   }
+
+  async sendContactNotification(
+    to: string,
+    message: { name: string; email: string; message: string },
+  ) {
+    const subject = `New contact message from ${message.name}`;
+    const text = `A new message came in through the VoteItUp contact form.\n\nFrom: ${message.name} <${message.email}>\n\n${message.message}`;
+
+    if (!this.transporter) {
+      // No SMTP configured: this is expected in local development. Log the
+      // message so the flow is still testable end to end without real email.
+      this.logger.warn(
+        `SMTP is not configured — contact notification not sent. Message from ${message.email} to ${to}: ${message.message}`,
+      );
+      return;
+    }
+
+    const from =
+      this.config.get<string>('SMTP_FROM') ??
+      'VoteItUp <no-reply@voteitup.app>';
+    await this.transporter.sendMail({
+      from,
+      to,
+      subject,
+      text,
+      replyTo: message.email,
+    });
+  }
 }

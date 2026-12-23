@@ -155,4 +155,23 @@ export class SuperAdminService {
       include: { plan: true },
     });
   }
+
+  async listContactMessages() {
+    return this.prisma.contactMessage.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async markContactMessageRead(id: number) {
+    const message = await this.prisma.contactMessage.findUnique({
+      where: { id },
+    });
+    if (!message) {
+      throw new NotFoundException('Message not found');
+    }
+    return this.prisma.contactMessage.update({
+      where: { id },
+      data: { readAt: message.readAt ?? new Date() },
+    });
+  }
 }

@@ -38,4 +38,14 @@ export class SuperAdminController {
   ) {
     return this.superAdminService.updateSchoolSubscription(id, dto);
   }
+
+  @Get('contact-messages')
+  listContactMessages() {
+    return this.superAdminService.listContactMessages();
+  }
+
+  @Patch('contact-messages/:id/read')
+  markContactMessageRead(@Param('id', ParseIntPipe) id: number) {
+    return this.superAdminService.markContactMessageRead(id);
+  }
 }

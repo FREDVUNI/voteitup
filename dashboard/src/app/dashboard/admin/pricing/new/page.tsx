@@ -20,6 +20,11 @@ export default function NewPlanPage() {
   const [description, setDescription] = useState("");
   const [features, setFeatures] = useState([""]);
   const [isPopular, setIsPopular] = useState(false);
+  const [isDefault, setIsDefault] = useState(false);
+  const [maxVoters, setMaxVoters] = useState("");
+  const [maxActiveCampaigns, setMaxActiveCampaigns] = useState("");
+  const [blogEnabled, setBlogEnabled] = useState(true);
+  const [messagingEnabled, setMessagingEnabled] = useState(true);
   const [sortOrder, setSortOrder] = useState("0");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,6 +68,14 @@ export default function NewPlanPage() {
           description: description.trim() || undefined,
           features: features.map((f) => f.trim()).filter(Boolean),
           isPopular,
+          isDefault,
+          maxVoters: maxVoters.trim() === "" ? null : Number(maxVoters),
+          maxActiveCampaigns:
+            maxActiveCampaigns.trim() === ""
+              ? null
+              : Number(maxActiveCampaigns),
+          blogEnabled,
+          messagingEnabled,
           sortOrder: Number(sortOrder) || 0,
         }),
       });
@@ -183,6 +196,34 @@ export default function NewPlanPage() {
             </div>
 
             <div>
+              <label className={labelClass}>Max voters</label>
+              <input
+                type="number"
+                min="0"
+                value={maxVoters}
+                onChange={(e) => setMaxVoters(e.target.value)}
+                className={inputClass}
+                placeholder="Unlimited"
+              />
+              <p className="mt-1.5 text-xs text-gray-400">
+                Leave blank for unlimited voters.
+              </p>
+            </div>
+            <div>
+              <label className={labelClass}>Max active campaigns</label>
+              <input
+                type="number"
+                min="0"
+                value={maxActiveCampaigns}
+                onChange={(e) => setMaxActiveCampaigns(e.target.value)}
+                className={inputClass}
+                placeholder="Unlimited"
+              />
+              <p className="mt-1.5 text-xs text-gray-400">
+                Leave blank for unlimited active campaigns.
+              </p>
+            </div>
+            <div>
               <label className={labelClass}>Sort order</label>
               <input
                 type="number"
@@ -195,17 +236,56 @@ export default function NewPlanPage() {
                 Lower numbers show first on the pricing page.
               </p>
             </div>
-            <div className="flex items-center gap-2 pt-7">
-              <input
-                id="isPopular"
-                type="checkbox"
-                checked={isPopular}
-                onChange={(e) => setIsPopular(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-              />
-              <label htmlFor="isPopular" className="text-sm font-medium text-gray-700">
-                Highlight as &ldquo;Popular&rdquo;
-              </label>
+
+            <div className="md:col-span-2 xl:col-span-3 flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
+              <div className="flex items-center gap-2">
+                <input
+                  id="isPopular"
+                  type="checkbox"
+                  checked={isPopular}
+                  onChange={(e) => setIsPopular(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <label htmlFor="isPopular" className="text-sm font-medium text-gray-700">
+                  Highlight as &ldquo;Popular&rdquo;
+                </label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="isDefault"
+                  type="checkbox"
+                  checked={isDefault}
+                  onChange={(e) => setIsDefault(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <label htmlFor="isDefault" className="text-sm font-medium text-gray-700">
+                  Default plan for new schools
+                </label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="blogEnabled"
+                  type="checkbox"
+                  checked={blogEnabled}
+                  onChange={(e) => setBlogEnabled(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <label htmlFor="blogEnabled" className="text-sm font-medium text-gray-700">
+                  Blog enabled
+                </label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  id="messagingEnabled"
+                  type="checkbox"
+                  checked={messagingEnabled}
+                  onChange={(e) => setMessagingEnabled(e.target.checked)}
+                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <label htmlFor="messagingEnabled" className="text-sm font-medium text-gray-700">
+                  Messaging enabled
+                </label>
+              </div>
             </div>
           </div>
 
@@ -244,6 +324,14 @@ export default function NewPlanPage() {
           <li>Sort order controls left-to-right position — lower numbers show first.</li>
           <li>Mark one plan &ldquo;Popular&rdquo; to highlight it with a badge.</li>
           <li>Features are shown as a checklist on the pricing card.</li>
+          <li>
+            Only one plan can be the default — marking this one unmarks any
+            other. Every new school starts on the default plan.
+          </li>
+          <li>
+            Voter and active-campaign limits, and the Blog/Messaging toggles,
+            are enforced for schools on this plan.
+          </li>
         </ul>
       </div>
       </div>

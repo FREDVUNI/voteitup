@@ -64,6 +64,15 @@ export interface PlatformSchool {
   activeCampaignCount: number;
 }
 
+export interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  message: string;
+  readAt: string | null;
+  createdAt: string;
+}
+
 export interface Campaign {
   id: number;
   title: string;
