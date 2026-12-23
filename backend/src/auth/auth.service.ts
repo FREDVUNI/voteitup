@@ -10,12 +10,17 @@ import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
+import { generateJoinCode } from '../common/utils/join-code';
 import { RegisterSchoolDto } from './dto/register-school.dto';
+import { RegisterVoterDto } from './dto/register-voter.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
+const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -70,11 +75,16 @@ export class AuthService {
       slug = `${baseSlug}-${suffix++}`;
     }
 
+    let joinCode = generateJoinCode();
+    while (await this.prisma.school.findUnique({ where: { joinCode } })) {
+      joinCode = generateJoinCode();
+    }
+
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
     const { school, admin } = await this.prisma.$transaction(async (tx) => {
       const school = await tx.school.create({
-        data: { name: dto.schoolName, slug },
+        data: { name: dto.schoolName, slug, joinCode },
       });
       const admin = await tx.user.create({
         data: {
@@ -83,6 +93,7 @@ export class AuthService {
           name: dto.adminName,
           role: 'SCHOOL_ADMIN',
           schoolId: school.id,
+          emailVerifiedAt: new Date(),
         },
       });
       return { school, admin };
@@ -101,6 +112,127 @@ export class AuthService {
     };
   }
 
+  async registerVoter(dto: RegisterVoterDto) {
+    const school = await this.prisma.school.findUnique({
+      where: { joinCode: dto.joinCode.trim().toUpperCase() },
+    });
+    if (!school) {
+      throw new BadRequestException('Invalid school code');
+    }
+
+    const existing = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+    if (existing) {
+      throw new ConflictException('An account with this email already exists');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const voter = await this.prisma.user.create({
+      data: {
+        email: dto.email,
+        passwordHash,
+        name: dto.name,
+        role: 'VOTER',
+        schoolId: school.id,
+        emailVerifiedAt: null,
+      },
+    });
+
+    await this.sendVerificationEmail(voter.id, voter.email);
+
+    return {
+      message:
+        "We've sent a verification link to your email. Check your inbox to finish creating your account.",
+    };
+  }
+
+  async verifyEmail(dto: VerifyEmailDto) {
+    const tokenHash = hashToken(dto.token);
+    const verificationToken =
+      await this.prisma.emailVerificationToken.findUnique({
+        where: { tokenHash },
+      });
+
+    if (
+      !verificationToken ||
+      verificationToken.usedAt ||
+      verificationToken.expiresAt < new Date()
+    ) {
+      throw new BadRequestException(
+        'This verification link is invalid or has expired.',
+      );
+    }
+
+    const [user] = await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: verificationToken.userId },
+        data: { emailVerifiedAt: new Date() },
+        include: { school: true },
+      }),
+      this.prisma.emailVerificationToken.update({
+        where: { id: verificationToken.id },
+        data: { usedAt: new Date() },
+      }),
+    ]);
+
+    const token = await this.issueToken(user);
+    return {
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+      school: user.school
+        ? {
+            id: user.school.id,
+            name: user.school.name,
+            slug: user.school.slug,
+          }
+        : null,
+    };
+  }
+
+  async resendVerification(dto: ResendVerificationDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
+    // Always respond the same way whether or not the account exists, or is
+    // already verified, so this endpoint can't be used to find out which
+    // emails are registered.
+    if (user && !user.emailVerifiedAt) {
+      await this.prisma.emailVerificationToken.updateMany({
+        where: { userId: user.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+      await this.sendVerificationEmail(user.id, user.email);
+    }
+
+    return {
+      message:
+        "If an unverified account exists for that email, we've sent a new verification link.",
+    };
+  }
+
+  private async sendVerificationEmail(userId: number, email: string) {
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    await this.prisma.emailVerificationToken.create({
+      data: {
+        tokenHash: hashToken(rawToken),
+        userId,
+        expiresAt: new Date(Date.now() + VERIFICATION_TOKEN_TTL_MS),
+      },
+    });
+
+    const dashboardUrl =
+      this.config.get<string>('DASHBOARD_URL') ?? 'http://localhost:3000';
+    const verifyUrl = `${dashboardUrl}/verify-email?token=${rawToken}`;
+    await this.mailService.sendEmailVerification(email, verifyUrl);
+  }
+
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
@@ -113,6 +245,12 @@ export class AuthService {
     const matches = await bcrypt.compare(dto.password, user.passwordHash);
     if (!matches) {
       throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (user.role === 'VOTER' && !user.emailVerifiedAt) {
+      throw new UnauthorizedException(
+        'Please verify your email before logging in.',
+      );
     }
 
     const token = await this.issueToken(user);

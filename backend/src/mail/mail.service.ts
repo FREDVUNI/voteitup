@@ -41,4 +41,23 @@ export class MailService {
       'VoteItUp <no-reply@voteitup.app>';
     await this.transporter.sendMail({ from, to, subject, text });
   }
+
+  async sendEmailVerification(to: string, verifyUrl: string) {
+    const subject = 'Verify your VoteItUp email';
+    const text = `Welcome to VoteItUp! Confirm your email to finish creating your account.\n\nVerify it here: ${verifyUrl}\n\nThis link expires in 24 hours. If you didn't request this, you can ignore this email.`;
+
+    if (!this.transporter) {
+      // No SMTP configured: this is expected in local development. Log the
+      // link so the flow is still testable end to end without real email.
+      this.logger.warn(
+        `SMTP is not configured — verification email not sent. Verify link for ${to}: ${verifyUrl}`,
+      );
+      return;
+    }
+
+    const from =
+      this.config.get<string>('SMTP_FROM') ??
+      'VoteItUp <no-reply@voteitup.app>';
+    await this.transporter.sendMail({ from, to, subject, text });
+  }
 }

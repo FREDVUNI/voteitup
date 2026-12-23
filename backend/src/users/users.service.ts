@@ -69,6 +69,7 @@ export class UsersService {
         passwordHash,
         role: 'VOTER',
         schoolId: authUser.schoolId,
+        emailVerifiedAt: new Date(),
       },
       select: { id: true, name: true, email: true, createdAt: true },
     });

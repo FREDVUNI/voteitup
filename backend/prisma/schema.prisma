@@ -26,6 +26,7 @@ model School {
   id        Int      @id @default(autoincrement())
   name      String
   slug      String   @unique
+  joinCode  String   @unique
   createdAt DateTime @default(now())
 
   users         User[]
@@ -36,12 +37,13 @@ model School {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  email        String   @unique
-  passwordHash String
-  name         String
-  role         Role     @default(VOTER)
-  createdAt    DateTime @default(now())
+  id              Int       @id @default(autoincrement())
+  email           String    @unique
+  passwordHash    String
+  name            String
+  role            Role      @default(VOTER)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
 
   schoolId Int?
   school   School? @relation(fields: [schoolId], references: [id])
@@ -51,7 +53,8 @@ model User {
   comments           Comment[]
   commentReactions   CommentReaction[]
   votes              Vote[]
-  passwordResetTokens PasswordResetToken[]
+  passwordResetTokens    PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
   conversationsAsVoter Conversation[]    @relation("ConversationVoter")
   sentMessages         Message[]         @relation("MessageSender")
   directConversationsAsA DirectConversation[] @relation("DirectConversationUserA")
@@ -60,6 +63,17 @@ model User {
 }
 
 model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmailVerificationToken {
   id        Int       @id @default(autoincrement())
   tokenHash String    @unique
   expiresAt DateTime

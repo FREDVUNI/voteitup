@@ -11,6 +11,7 @@ import { BlogModule } from './blog/blog.module';
 import { ContactModule } from './contact/contact.module';
 import { PlansModule } from './plans/plans.module';
 import { MessagesModule } from './messages/messages.module';
+import { SchoolsModule } from './schools/schools.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
@@ -26,6 +27,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
     ContactModule,
     PlansModule,
     MessagesModule,
+    SchoolsModule,
     AnalyticsModule,
   ],
   controllers: [AppController],
