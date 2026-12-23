@@ -3,8 +3,15 @@
 VoteItUp is a SaaS application designed to help schools run campaigns and voting processes seamlessly. A school registers, its admin creates campaigns and polls, adds voter (student) accounts, and voters log in to cast one vote per poll. It also includes a simple blog for campaign coverage and insights.
 
 <p align="center">
-  <img src="docs/landing-screenshot.png" alt="VoteItUp marketing site" width="48%" />
-  <img src="docs/dashboard-screenshot.png" alt="VoteItUp admin dashboard" width="48%" />
+  <img src="docs/landing-screenshot.png" alt="VoteItUp marketing site" width="100%" />
+</p>
+
+### Dashboard, by role
+
+<p align="center">
+  <img src="docs/super-admin-dashboard.png" alt="Super Admin platform overview" width="32%" />
+  <img src="docs/school-admin-dashboard.png" alt="School Admin dashboard overview" width="32%" />
+  <img src="docs/voter-dashboard.png" alt="Voter dashboard overview" width="32%" />
 </p>
 
 ---
