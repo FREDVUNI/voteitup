@@ -19,7 +19,7 @@ interface Participation {
 }
 
 export default function CampaignDetailPage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const { user } = useAuth();
   const isAdmin = user?.role === "SCHOOL_ADMIN";
 
@@ -34,23 +34,23 @@ export default function CampaignDetailPage() {
   const [statusSaving, setStatusSaving] = useState(false);
 
   function load() {
-    apiFetch<CampaignDetail>(`/campaigns/${id}`)
+    apiFetch<CampaignDetail>(`/campaigns/slug/${slug}`)
       .then(setCampaign)
       .catch(() => setError("Could not load this campaign."));
   }
 
-  useEffect(load, [id]);
+  useEffect(load, [slug]);
 
   useEffect(() => {
     if (!isAdmin || !campaign || campaign.polls.length !== 2) {
       setParticipation(null);
       return;
     }
-    apiFetch<Participation | null>(`/campaigns/${id}/participation`)
+    apiFetch<Participation | null>(`/campaigns/${campaign.id}/participation`)
       .then(setParticipation)
       .catch(() => setParticipation(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAdmin, id, campaign?.polls.length]);
+  }, [isAdmin, campaign?.id, campaign?.polls.length]);
 
   function updateOption(index: number, value: string) {
     setOptions((prev) => prev.map((o, i) => (i === index ? value : o)));
@@ -66,7 +66,7 @@ export default function CampaignDetailPage() {
     }
     setIsSubmitting(true);
     try {
-      await apiFetch(`/campaigns/${id}/polls`, {
+      await apiFetch(`/campaigns/${campaign?.id}/polls`, {
         method: "POST",
         body: JSON.stringify({ question, options: cleanOptions }),
       });
@@ -83,7 +83,7 @@ export default function CampaignDetailPage() {
   async function handleStatusChange(status: CampaignStatus) {
     setStatusSaving(true);
     try {
-      await apiFetch(`/campaigns/${id}`, {
+      await apiFetch(`/campaigns/${campaign?.id}`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });

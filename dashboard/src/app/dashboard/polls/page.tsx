@@ -133,7 +133,7 @@ export default function PollsPage() {
                   <tr key={poll.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5 max-w-[10rem] sm:max-w-md">
                       <Link
-                        href={`/dashboard/campaigns/${poll.campaign?.id}`}
+                        href={`/dashboard/campaigns/${poll.campaign?.slug}`}
                         className="text-sm font-semibold text-gray-900 hover:text-indigo-600"
                       >
                         {poll.question}

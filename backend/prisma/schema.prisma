@@ -49,6 +49,7 @@ model User {
   createdCampaigns   Campaign[]          @relation("CampaignCreatedBy")
   blogPosts          BlogPost[]
   comments           Comment[]
+  commentReactions   CommentReaction[]
   votes              Vote[]
   passwordResetTokens PasswordResetToken[]
   conversationsAsVoter Conversation[]    @relation("ConversationVoter")
@@ -72,6 +73,7 @@ model PasswordResetToken {
 model Campaign {
   id          Int            @id @default(autoincrement())
   title       String
+  slug        String
   description String?
   status      CampaignStatus @default(DRAFT)
   startsAt    DateTime?
@@ -86,6 +88,8 @@ model Campaign {
   createdBy   User @relation("CampaignCreatedBy", fields: [createdById], references: [id])
 
   polls Poll[]
+
+  @@unique([schoolId, slug])
 }
 
 model Poll {
@@ -149,15 +153,32 @@ model BlogPost {
 }
 
 model Comment {
-  id        Int      @id @default(autoincrement())
-  content   String
-  createdAt DateTime @default(now())
+  id            Int      @id @default(autoincrement())
+  content       String?
+  attachmentUrl String?
+  createdAt     DateTime @default(now())
 
   postId Int
   post   BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   authorId Int
   author   User @relation(fields: [authorId], references: [id])
+
+  reactions CommentReaction[]
+}
+
+model CommentReaction {
+  id        Int      @id @default(autoincrement())
+  emoji     String
+  createdAt DateTime @default(now())
+
+  commentId Int
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([commentId, userId, emoji])
 }
 
 model Conversation {

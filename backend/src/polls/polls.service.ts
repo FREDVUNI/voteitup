@@ -36,7 +36,9 @@ export class PollsService {
       where: { campaign: { schoolId: authUser.schoolId } },
       orderBy: { createdAt: 'desc' },
       include: {
-        campaign: { select: { id: true, title: true, status: true } },
+        campaign: {
+          select: { id: true, slug: true, title: true, status: true },
+        },
         options: { include: { _count: { select: { votes: true } } } },
       },
     });
@@ -47,7 +49,13 @@ export class PollsService {
       where: { id },
       include: {
         campaign: {
-          select: { id: true, title: true, status: true, schoolId: true },
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            status: true,
+            schoolId: true,
+          },
         },
         options: { include: { _count: { select: { votes: true } } } },
       },

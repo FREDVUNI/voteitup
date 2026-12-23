@@ -1,41 +1,61 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/types/auth-user';
+import { slugify } from '../common/utils/slugify';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
+import { ToggleReactionDto } from './dto/toggle-reaction.dto';
 
-function slugify(title: string): string {
-  return (
-    title
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '') || 'post'
-  );
-}
+const DEFAULT_PAGE_SIZE = 6;
 
 @Injectable()
 export class BlogService {
   constructor(private prisma: PrismaService) {}
 
-  async list(authUser: AuthUser) {
+  async list(
+    authUser: AuthUser,
+    page = 1,
+    pageSize = DEFAULT_PAGE_SIZE,
+    search?: string,
+  ) {
     const isAdmin = authUser.role === 'SCHOOL_ADMIN';
-    return this.prisma.blogPost.findMany({
-      where: {
-        schoolId: authUser.schoolId,
-        ...(isAdmin ? {} : { published: true }),
-      },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        author: { select: { name: true } },
-        _count: { select: { comments: true } },
-      },
-    });
+    const safePage = Math.max(1, page);
+    const safePageSize = Math.min(50, Math.max(1, pageSize));
+    const trimmedSearch = search?.trim();
+    const where = {
+      schoolId: authUser.schoolId,
+      ...(isAdmin ? {} : { published: true }),
+      ...(trimmedSearch
+        ? {
+            OR: [
+              { title: { contains: trimmedSearch, mode: 'insensitive' as const } },
+              { excerpt: { contains: trimmedSearch, mode: 'insensitive' as const } },
+            ],
+          }
+        : {}),
+    };
+
+    const [items, total] = await Promise.all([
+      this.prisma.blogPost.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip: (safePage - 1) * safePageSize,
+        take: safePageSize,
+        include: {
+          author: { select: { name: true } },
+          _count: { select: { comments: true } },
+        },
+      }),
+      this.prisma.blogPost.count({ where }),
+    ]);
+
+    return { items, total, page: safePage, pageSize: safePageSize };
   }
 
   async getOne(authUser: AuthUser, id: number) {
@@ -62,11 +82,17 @@ export class BlogService {
 
   async listComments(authUser: AuthUser, postId: number) {
     await this.getOne(authUser, postId);
-    return this.prisma.comment.findMany({
+    const comments = await this.prisma.comment.findMany({
       where: { postId },
       orderBy: { createdAt: 'asc' },
-      include: { author: { select: { id: true, name: true, role: true } } },
+      include: {
+        author: { select: { id: true, name: true, role: true } },
+        reactions: { select: { emoji: true, userId: true } },
+      },
     });
+    return comments.map((comment) =>
+      this.withReactionSummary(comment, authUser.sub),
+    );
   }
 
   async createComment(
@@ -75,14 +101,94 @@ export class BlogService {
     dto: CreateCommentDto,
   ) {
     await this.getOne(authUser, postId);
-    return this.prisma.comment.create({
+    this.assertHasContent(dto);
+    const comment = await this.prisma.comment.create({
       data: {
         content: dto.content,
+        attachmentUrl: dto.attachmentUrl,
         postId,
         authorId: authUser.sub,
       },
-      include: { author: { select: { id: true, name: true, role: true } } },
+      include: {
+        author: { select: { id: true, name: true, role: true } },
+        reactions: { select: { emoji: true, userId: true } },
+      },
     });
+    return this.withReactionSummary(comment, authUser.sub);
+  }
+
+  async toggleReaction(
+    authUser: AuthUser,
+    postId: number,
+    commentId: number,
+    dto: ToggleReactionDto,
+  ) {
+    await this.getOne(authUser, postId);
+    const comment = await this.prisma.comment.findFirst({
+      where: { id: commentId, postId },
+    });
+    if (!comment) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    const existing = await this.prisma.commentReaction.findUnique({
+      where: {
+        commentId_userId_emoji: {
+          commentId,
+          userId: authUser.sub,
+          emoji: dto.emoji,
+        },
+      },
+    });
+
+    if (existing) {
+      await this.prisma.commentReaction.delete({ where: { id: existing.id } });
+    } else {
+      await this.prisma.commentReaction.create({
+        data: { commentId, userId: authUser.sub, emoji: dto.emoji },
+      });
+    }
+
+    const reactions = await this.prisma.commentReaction.findMany({
+      where: { commentId },
+      select: { emoji: true, userId: true },
+    });
+    return this.summarizeReactions(reactions, authUser.sub);
+  }
+
+  private assertHasContent(dto: CreateCommentDto) {
+    if (!dto.content?.trim() && !dto.attachmentUrl) {
+      throw new BadRequestException('Comment must have text or an attachment');
+    }
+  }
+
+  private summarizeReactions(
+    reactions: { emoji: string; userId: number }[],
+    viewerId: number,
+  ) {
+    const byEmoji = new Map<string, { count: number; reactedByMe: boolean }>();
+    for (const reaction of reactions) {
+      const entry = byEmoji.get(reaction.emoji) ?? {
+        count: 0,
+        reactedByMe: false,
+      };
+      entry.count += 1;
+      if (reaction.userId === viewerId) {
+        entry.reactedByMe = true;
+      }
+      byEmoji.set(reaction.emoji, entry);
+    }
+    return Array.from(byEmoji.entries()).map(([emoji, summary]) => ({
+      emoji,
+      ...summary,
+    }));
+  }
+
+  private withReactionSummary<
+    T extends { reactions: { emoji: string; userId: number }[] },
+  >(comment: T, viewerId: number) {
+    const { reactions, ...rest } = comment;
+    return { ...rest, reactions: this.summarizeReactions(reactions, viewerId) };
   }
 
   async removeComment(authUser: AuthUser, postId: number, commentId: number) {

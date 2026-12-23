@@ -31,6 +31,11 @@ export class UsersController {
     return this.usersService.listAll();
   }
 
+  @Get('mentionable')
+  listMentionable(@CurrentUser() user: AuthUser) {
+    return this.usersService.listMentionable(user);
+  }
+
   @Get('voters')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')

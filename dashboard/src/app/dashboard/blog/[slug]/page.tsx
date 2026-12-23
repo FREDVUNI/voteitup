@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Trash2 } from "lucide-react";
@@ -8,6 +8,8 @@ import { apiFetch, ApiError } from "../../../lib/api";
 import { BlogPost, Comment } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
 import PageLoader from "../../../components/Spinner";
+import CommentComposer from "../../../components/CommentComposer";
+import EmojiPicker from "../../../components/EmojiPicker";
 
 function initials(name: string): string {
   return name
@@ -26,8 +28,6 @@ export default function BlogPostPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [comments, setComments] = useState<Comment[] | null>(null);
-  const [newComment, setNewComment] = useState("");
-  const [isPosting, setIsPosting] = useState(false);
   const [commentError, setCommentError] = useState<string | null>(null);
   const [deletingCommentId, setDeletingCommentId] = useState<number | null>(null);
 
@@ -44,24 +44,20 @@ export default function BlogPostPage() {
       });
   }, [slug]);
 
-  async function handleSubmitComment(e: FormEvent) {
-    e.preventDefault();
-    if (!newComment.trim() || !post) return;
-    setIsPosting(true);
+  async function handleSendComment(payload: { content?: string; attachmentUrl?: string }) {
+    if (!post) return;
     setCommentError(null);
     try {
       const comment = await apiFetch<Comment>(`/blog/${post.id}/comments`, {
         method: "POST",
-        body: JSON.stringify({ content: newComment.trim() }),
+        body: JSON.stringify(payload),
       });
       setComments((prev) => [...(prev ?? []), comment]);
-      setNewComment("");
     } catch (err) {
       setCommentError(
         err instanceof ApiError ? err.message : "Could not post your comment.",
       );
-    } finally {
-      setIsPosting(false);
+      throw err;
     }
   }
 
@@ -77,6 +73,22 @@ export default function BlogPostPage() {
       );
     } finally {
       setDeletingCommentId(null);
+    }
+  }
+
+  async function handleToggleReaction(commentId: number, emoji: string) {
+    if (!post) return;
+    try {
+      const reactions = await apiFetch<Comment["reactions"]>(
+        `/blog/${post.id}/comments/${commentId}/reactions`,
+        { method: "POST", body: JSON.stringify({ emoji }) },
+      );
+      setComments(
+        (prev) =>
+          prev?.map((c) => (c.id === commentId ? { ...c, reactions } : c)) ?? prev,
+      );
+    } catch {
+      setCommentError("Could not update that reaction.");
     }
   }
 
@@ -99,9 +111,11 @@ export default function BlogPostPage() {
           />
         )}
         <div className="p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-2xl font-semibold text-gray-900">{post.title}</h1>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl font-semibold text-gray-900 line-clamp-2 break-words">
+                {post.title}
+              </h1>
               <p className="text-sm text-gray-400 mt-1">
                 {post.author?.name ?? "Unknown"} ·{" "}
                 {new Date(post.createdAt).toLocaleDateString()}
@@ -128,30 +142,11 @@ export default function BlogPostPage() {
           Comments{comments ? ` (${comments.length})` : ""}
         </h2>
 
-        <form onSubmit={handleSubmitComment} className="flex gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
-            {initials(user?.name ?? "?")}
-          </span>
-          <div className="flex-1 min-w-0">
-            <textarea
-              rows={2}
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-              placeholder="Write a comment..."
-              className="block w-full resize-none rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            />
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="text-xs text-red-500">{commentError}</p>
-              <button
-                type="submit"
-                disabled={isPosting || !newComment.trim()}
-                className="btn-gradient shrink-0 rounded-lg px-4 py-2 text-xs font-semibold text-white transition-transform hover:-translate-y-0.5 disabled:opacity-50"
-              >
-                {isPosting ? "Posting..." : "Post Comment"}
-              </button>
-            </div>
-          </div>
-        </form>
+        <CommentComposer
+          avatarInitials={initials(user?.name ?? "?")}
+          onSend={handleSendComment}
+        />
+        {commentError && <p className="mt-2 text-xs text-red-500">{commentError}</p>}
 
         <div className="mt-6 space-y-5 border-t border-gray-100 pt-5">
           {comments === null && (
@@ -183,9 +178,39 @@ export default function BlogPostPage() {
                       {new Date(comment.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <p className="mt-0.5 whitespace-pre-wrap text-sm text-gray-700">
-                    {comment.content}
-                  </p>
+                  {comment.content && (
+                    <p className="mt-0.5 whitespace-pre-wrap text-sm text-gray-700">
+                      {comment.content}
+                    </p>
+                  )}
+                  {comment.attachmentUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={comment.attachmentUrl}
+                      alt="Comment attachment"
+                      className="mt-2 max-h-56 rounded-lg border border-gray-200 object-cover"
+                    />
+                  )}
+
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {comment.reactions.map((reaction) => (
+                      <button
+                        key={reaction.emoji}
+                        onClick={() => handleToggleReaction(comment.id, reaction.emoji)}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors ${
+                          reaction.reactedByMe
+                            ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                            : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                        }`}
+                      >
+                        <span>{reaction.emoji}</span>
+                        <span className="tabular-nums">{reaction.count}</span>
+                      </button>
+                    ))}
+                    <EmojiPicker
+                      onSelect={(emoji) => handleToggleReaction(comment.id, emoji)}
+                    />
+                  </div>
                 </div>
                 {canDelete && (
                   <button

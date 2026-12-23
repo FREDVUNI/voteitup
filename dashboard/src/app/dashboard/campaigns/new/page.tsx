@@ -53,7 +53,7 @@ export default function NewCampaignPage() {
           endsAt: endsAt || undefined,
         }),
       });
-      router.replace(`/dashboard/campaigns/${campaign.id}`);
+      router.replace(`/dashboard/campaigns/${campaign.slug}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
       setIsSubmitting(false);

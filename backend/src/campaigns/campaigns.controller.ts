@@ -28,6 +28,11 @@ export class CampaignsController {
     return this.campaignsService.list(user);
   }
 
+  @Get('slug/:slug')
+  getBySlug(@CurrentUser() user: AuthUser, @Param('slug') slug: string) {
+    return this.campaignsService.getBySlug(user, slug);
+  }
+
   @Get(':id')
   getOne(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number) {
     return this.campaignsService.getOne(user, id);

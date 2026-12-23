@@ -20,7 +20,7 @@ import StatusBadge from "../components/StatusBadge";
 import BarChart from "../components/BarChart";
 import LineChart from "../components/LineChart";
 import CategoryBreakdown from "../components/CategoryBreakdown";
-import PageLoader, { DotsLoader } from "../components/Spinner";
+import { DotsLoader } from "../components/Spinner";
 
 function SuperAdminOverview() {
   const [stats, setStats] = useState<PlatformStats | null>(null);
@@ -472,7 +472,7 @@ export default function DashboardOverview() {
               {activeCampaigns.map((campaign) => (
                 <li key={campaign.id}>
                   <Link
-                    href={`/dashboard/campaigns/${campaign.id}`}
+                    href={`/dashboard/campaigns/${campaign.slug}`}
                     className="flex items-center justify-between gap-4 py-3 px-2 -mx-2 rounded-lg group hover:bg-gray-50 transition-colors"
                   >
                     <div className="min-w-0">

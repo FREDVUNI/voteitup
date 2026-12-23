@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -27,8 +28,10 @@ import { BlogService } from './blog.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
+import { ToggleReactionDto } from './dto/toggle-reaction.dto';
 
 const COVER_IMAGE_DIR = join(process.cwd(), 'uploads', 'blog');
+const COMMENT_ATTACHMENT_DIR = join(process.cwd(), 'uploads', 'comments');
 const ALLOWED_IMAGE_TYPES = /^image\/(jpeg|png|gif|webp)$/;
 
 @Controller('blog')
@@ -40,8 +43,18 @@ export class BlogController {
   ) {}
 
   @Get()
-  list(@CurrentUser() user: AuthUser) {
-    return this.blogService.list(user);
+  list(
+    @CurrentUser() user: AuthUser,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('q') search?: string,
+  ) {
+    return this.blogService.list(
+      user,
+      page ? parseInt(page, 10) : undefined,
+      pageSize ? parseInt(pageSize, 10) : undefined,
+      search,
+    );
   }
 
   @Get('slug/:slug')
@@ -78,6 +91,47 @@ export class BlogController {
     @Param('commentId', ParseIntPipe) commentId: number,
   ) {
     return this.blogService.removeComment(user, id, commentId);
+  }
+
+  @Post(':id/comments/:commentId/reactions')
+  toggleReaction(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('commentId', ParseIntPipe) commentId: number,
+    @Body() dto: ToggleReactionDto,
+  ) {
+    return this.blogService.toggleReaction(user, id, commentId, dto);
+  }
+
+  @Post('comment-attachments')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_req, _file, cb) => {
+          mkdirSync(COMMENT_ATTACHMENT_DIR, { recursive: true });
+          cb(null, COMMENT_ATTACHMENT_DIR);
+        },
+        filename: (_req, file, cb) => {
+          cb(null, `${randomUUID()}${extname(file.originalname)}`);
+        },
+      }),
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        if (!ALLOWED_IMAGE_TYPES.test(file.mimetype)) {
+          cb(new BadRequestException('Only image files are allowed'), false);
+          return;
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  uploadCommentAttachment(@UploadedFile() file: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+    const origin =
+      this.configService.get<string>('API_ORIGIN') ?? 'http://localhost:4000';
+    return { url: `${origin}/uploads/comments/${file.filename}` };
   }
 
   @Post()

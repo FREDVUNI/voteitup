@@ -18,7 +18,7 @@ function toDateInput(value: string | null): string {
 }
 
 export default function EditCampaignPage() {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const { user, isLoading } = useAuth();
 
@@ -38,7 +38,7 @@ export default function EditCampaignPage() {
   }, [isLoading, user, router]);
 
   useEffect(() => {
-    apiFetch<Campaign>(`/campaigns/${id}`)
+    apiFetch<Campaign>(`/campaigns/slug/${slug}`)
       .then((c) => {
         setCampaign(c);
         setTitle(c.title);
@@ -48,7 +48,7 @@ export default function EditCampaignPage() {
         setEndsAt(toDateInput(c.endsAt));
       })
       .catch(() => setError("Could not load this campaign."));
-  }, [id]);
+  }, [slug]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -65,7 +65,7 @@ export default function EditCampaignPage() {
 
     setIsSubmitting(true);
     try {
-      await apiFetch(`/campaigns/${id}`, {
+      await apiFetch(`/campaigns/${campaign?.id}`, {
         method: "PATCH",
         body: JSON.stringify({
           title: title.trim(),
@@ -75,7 +75,7 @@ export default function EditCampaignPage() {
           endsAt: endsAt || undefined,
         }),
       });
-      router.replace(`/dashboard/campaigns/${id}`);
+      router.replace(`/dashboard/campaigns/${campaign?.slug}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong");
       setIsSubmitting(false);

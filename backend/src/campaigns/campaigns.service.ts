@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/types/auth-user';
+import { slugify } from '../common/utils/slugify';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 
@@ -48,10 +49,32 @@ export class CampaignsService {
     };
   }
 
+  async getBySlug(authUser: AuthUser, slug: string) {
+    const campaign = await this.prisma.campaign.findFirst({
+      where: { slug, schoolId: authUser.schoolId },
+    });
+    if (!campaign) {
+      throw new NotFoundException('Campaign not found');
+    }
+    return this.getOne(authUser, campaign.id);
+  }
+
   async create(authUser: AuthUser, dto: CreateCampaignDto) {
+    const baseSlug = slugify(dto.title);
+    let slug = baseSlug;
+    let suffix = 1;
+    while (
+      await this.prisma.campaign.findUnique({
+        where: { schoolId_slug: { schoolId: authUser.schoolId, slug } },
+      })
+    ) {
+      slug = `${baseSlug}-${suffix++}`;
+    }
+
     return this.prisma.campaign.create({
       data: {
         title: dto.title,
+        slug,
         description: dto.description,
         status: dto.status ?? 'DRAFT',
         startsAt: dto.startsAt ? new Date(dto.startsAt) : undefined,

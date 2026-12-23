@@ -35,6 +35,7 @@ export interface Plan {
 export interface Campaign {
   id: number;
   title: string;
+  slug: string;
   description: string | null;
   status: CampaignStatus;
   startsAt: string | null;
@@ -54,7 +55,7 @@ export interface Poll {
   question: string;
   createdAt: string;
   campaignId?: number;
-  campaign?: { id: number; title: string; status: CampaignStatus };
+  campaign?: { id: number; slug: string; title: string; status: CampaignStatus };
   options: PollOption[];
   myVoteOptionId?: number | null;
 }
@@ -84,13 +85,35 @@ export interface BlogPost {
   _count?: { comments: number };
 }
 
+export interface CommentReactionSummary {
+  emoji: string;
+  count: number;
+  reactedByMe: boolean;
+}
+
 export interface Comment {
   id: number;
-  content: string;
+  content: string | null;
+  attachmentUrl: string | null;
   createdAt: string;
   postId: number;
   authorId: number;
   author: { id: number; name: string; role: Role };
+  reactions: CommentReactionSummary[];
+}
+
+export interface Paginated<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface MentionableUser {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
 }
 
 export interface MessageSender {

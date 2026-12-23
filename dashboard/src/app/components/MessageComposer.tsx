@@ -3,7 +3,10 @@
 import { ChangeEvent, FormEvent, useRef, useState } from "react";
 import { Image as ImageIcon, Send, X } from "lucide-react";
 import { apiUpload, ApiError } from "../lib/api";
+import { useMentionAutocomplete } from "../lib/useMentionAutocomplete";
+import { useMentionableUsers } from "../lib/useMentionableUsers";
 import EmojiPicker from "./EmojiPicker";
+import MentionDropdown from "./MentionDropdown";
 
 interface MessageComposerProps {
   onSend: (payload: { body?: string; attachmentUrl?: string }) => Promise<unknown>;
@@ -20,6 +23,9 @@ export default function MessageComposer({
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textInputRef = useRef<HTMLInputElement>(null);
+  const mentionUsers = useMentionableUsers();
+  const mention = useMentionAutocomplete(body, setBody, mentionUsers);
 
   async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -96,13 +102,26 @@ export default function MessageComposer({
         >
           <ImageIcon className="h-4 w-4" />
         </button>
-        <input
-          type="text"
-          value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder={isUploading ? "Uploading image..." : placeholder}
-          className="flex-1 rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-        />
+        <div className="relative flex-1">
+          <input
+            ref={textInputRef}
+            type="text"
+            value={body}
+            onChange={mention.handleChange}
+            onClick={mention.handleClick}
+            onKeyDown={(e) => mention.handleKeyDown(e, textInputRef.current)}
+            placeholder={isUploading ? "Uploading image..." : placeholder}
+            className="w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+          {mention.isOpen && (
+            <MentionDropdown
+              suggestions={mention.suggestions}
+              activeIndex={mention.activeIndex}
+              onSelect={(user) => mention.select(user, textInputRef.current)}
+              position="above"
+            />
+          )}
+        </div>
         <EmojiPicker onSelect={(emoji) => setBody((prev) => prev + emoji)} />
         <button
           type="submit"

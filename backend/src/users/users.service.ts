@@ -30,6 +30,20 @@ export class UsersService {
     });
   }
 
+  async listMentionable(authUser: AuthUser) {
+    if (!authUser.schoolId) {
+      return [];
+    }
+    return this.prisma.user.findMany({
+      where: {
+        schoolId: authUser.schoolId,
+        id: { not: authUser.sub },
+      },
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true, email: true, role: true },
+    });
+  }
+
   async listVoters(authUser: AuthUser) {
     const voters = await this.prisma.user.findMany({
       where: { schoolId: authUser.schoolId, role: 'VOTER' },

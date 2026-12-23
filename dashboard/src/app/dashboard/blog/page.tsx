@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ImageIcon,
@@ -11,11 +11,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
-import { BlogPost } from "../../lib/types";
+import { BlogPost, Paginated } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import PageLoader from "../../components/Spinner";
 import TableSearch from "../../components/TableSearch";
+import Pagination from "../../components/Pagination";
+
+const PAGE_SIZE = 6;
 
 function initials(name: string): string {
   return name
@@ -30,30 +33,40 @@ export default function BlogPage() {
   const { user } = useAuth();
   const { showSuccess, showError } = useToast();
   const isAdmin = user?.role === "SCHOOL_ADMIN";
-  const [posts, setPosts] = useState<BlogPost[] | null>(null);
+  const [data, setData] = useState<Paginated<BlogPost> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   useEffect(() => {
-    apiFetch<BlogPost[]>("/blog")
-      .then(setPosts)
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query.trim());
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  function load() {
+    const params = new URLSearchParams({
+      page: String(page),
+      pageSize: String(PAGE_SIZE),
+    });
+    if (debouncedQuery) params.set("q", debouncedQuery);
+    apiFetch<Paginated<BlogPost>>(`/blog?${params.toString()}`)
+      .then((result) => {
+        setData(result);
+        setError(null);
+      })
       .catch(() => setError("Could not load blog posts."));
-  }, []);
+  }
 
-  const visiblePosts = posts?.filter((p) => isAdmin || p.published) ?? null;
+  useEffect(load, [page, debouncedQuery]);
 
-  const filteredPosts = useMemo(() => {
-    if (!visiblePosts) return [];
-    const q = query.trim().toLowerCase();
-    if (!q) return visiblePosts;
-    return visiblePosts.filter(
-      (p) =>
-        p.title.toLowerCase().includes(q) ||
-        (p.excerpt ?? "").toLowerCase().includes(q),
-    );
-  }, [visiblePosts, query]);
+  const posts = data?.items ?? null;
+  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   async function handleDelete(post: BlogPost) {
     if (!window.confirm(`Delete "${post.title}"? This can't be undone.`)) {
@@ -62,8 +75,12 @@ export default function BlogPage() {
     setDeletingId(post.id);
     try {
       await apiFetch(`/blog/${post.id}`, { method: "DELETE" });
-      setPosts((prev) => prev?.filter((p) => p.id !== post.id) ?? prev);
       showSuccess("Post deleted.");
+      if (posts && posts.length === 1 && page > 1) {
+        setPage((p) => p - 1);
+      } else {
+        load();
+      }
     } catch (err) {
       showError(err instanceof ApiError ? err.message : "Could not delete post.");
     } finally {
@@ -90,7 +107,7 @@ export default function BlogPage() {
         )}
       </div>
 
-      {!isAdmin && visiblePosts !== null && visiblePosts.length > 0 && (
+      {!isAdmin && posts !== null && (posts.length > 0 || debouncedQuery) && (
         <div className="flex items-center gap-3">
           <div className="flex-1">
             <TableSearch
@@ -133,27 +150,27 @@ export default function BlogPage() {
         <div>
           {error && <p className="text-red-600">{error}</p>}
 
-          {!error && visiblePosts === null && (
+          {!error && posts === null && (
             <div className="card-surface">
               <PageLoader label="Loading posts..." />
             </div>
           )}
 
-          {visiblePosts !== null && visiblePosts.length === 0 && (
+          {posts !== null && posts.length === 0 && !debouncedQuery && (
             <p className="text-gray-500 card-surface px-5 py-6">
               No blog posts have been published yet.
             </p>
           )}
 
-          {visiblePosts !== null && visiblePosts.length > 0 && filteredPosts.length === 0 && (
+          {posts !== null && posts.length === 0 && debouncedQuery && (
             <p className="text-gray-500 card-surface px-5 py-6">
-              Nothing matches &ldquo;{query}&rdquo;.
+              Nothing matches &ldquo;{debouncedQuery}&rdquo;.
             </p>
           )}
 
-          {filteredPosts.length > 0 && viewMode === "list" && (
+          {posts !== null && posts.length > 0 && viewMode === "list" && (
             <div className="space-y-5">
-              {filteredPosts.map((post) => (
+              {posts.map((post) => (
                 <Link
                   key={post.id}
                   href={`/dashboard/blog/${post.slug}`}
@@ -182,7 +199,9 @@ export default function BlogPage() {
                       <span>·</span>
                       <span>{new Date(post.createdAt).toLocaleDateString()}</span>
                     </div>
-                    <h2 className="text-lg font-bold text-gray-900">{post.title}</h2>
+                    <h2 className="text-lg font-bold text-gray-900 line-clamp-2 leading-snug">
+                      {post.title}
+                    </h2>
                     {post.excerpt && (
                       <p className="mt-1.5 text-sm text-gray-600 line-clamp-2">
                         {post.excerpt}
@@ -199,9 +218,9 @@ export default function BlogPage() {
             </div>
           )}
 
-          {filteredPosts.length > 0 && viewMode === "grid" && (
+          {posts !== null && posts.length > 0 && viewMode === "grid" && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {filteredPosts.map((post) => (
+              {posts.map((post) => (
                 <Link
                   key={post.id}
                   href={`/dashboard/blog/${post.slug}`}
@@ -237,147 +256,156 @@ export default function BlogPage() {
               ))}
             </div>
           )}
+
+          {posts !== null && posts.length > 0 && (
+            <div className="card-surface">
+              <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+            </div>
+          )}
         </div>
       ) : (
-      <div className="card-surface overflow-hidden">
-        {visiblePosts !== null && visiblePosts.length > 0 && (
-          <div className="px-5 py-3 border-b border-gray-200">
-            <TableSearch
-              value={query}
-              onChange={setQuery}
-              placeholder="Search posts..."
-            />
-          </div>
-        )}
+        <div className="card-surface overflow-hidden">
+          {posts !== null && (posts.length > 0 || debouncedQuery) && (
+            <div className="px-5 py-3 border-b border-gray-200">
+              <TableSearch
+                value={query}
+                onChange={setQuery}
+                placeholder="Search posts..."
+              />
+            </div>
+          )}
 
-        {error && <p className="text-red-600 px-5 py-4">{error}</p>}
+          {error && <p className="text-red-600 px-5 py-4">{error}</p>}
 
-        {!error && visiblePosts === null && <PageLoader label="Loading posts..." />}
+          {!error && posts === null && <PageLoader label="Loading posts..." />}
 
-        {visiblePosts !== null && visiblePosts.length === 0 && (
-          <p className="text-gray-500 px-5 py-6">
-            No blog posts have been created yet.
-          </p>
-        )}
+          {posts !== null && posts.length === 0 && !debouncedQuery && (
+            <p className="text-gray-500 px-5 py-6">
+              No blog posts have been created yet.
+            </p>
+          )}
 
-        {visiblePosts !== null && visiblePosts.length > 0 && filteredPosts.length === 0 && (
-          <p className="text-gray-500 px-5 py-6">
-            Nothing matches &ldquo;{query}&rdquo;.
-          </p>
-        )}
+          {posts !== null && posts.length === 0 && debouncedQuery && (
+            <p className="text-gray-500 px-5 py-6">
+              Nothing matches &ldquo;{debouncedQuery}&rdquo;.
+            </p>
+          )}
 
-        {filteredPosts.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th
-                    scope="col"
-                    className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
-                  >
-                    Title
-                  </th>
-                  <th
-                    scope="col"
-                    className="hidden sm:table-cell px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
-                  >
-                    Author
-                  </th>
-                  <th
-                    scope="col"
-                    className="hidden md:table-cell px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
-                  >
-                    Date
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
-                  >
-                    Status
-                  </th>
-                  {isAdmin && (
-                    <th scope="col" className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
-                      Actions
+          {posts !== null && posts.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th
+                      scope="col"
+                      className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
+                    >
+                      Title
                     </th>
-                  )}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {filteredPosts.map((post) => (
-                  <tr key={post.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-5 py-3.5 max-w-[10rem] sm:max-w-md">
-                      <div className="flex items-center gap-3">
-                        {post.coverImageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={post.coverImageUrl}
-                            alt=""
-                            className="hidden sm:block h-10 w-10 shrink-0 rounded object-cover border border-gray-200"
-                          />
-                        ) : (
-                          <span className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded bg-gray-50 border border-gray-200 text-gray-300">
-                            <ImageIcon className="h-4 w-4" />
-                          </span>
-                        )}
-                        <div className="min-w-0">
-                          <Link
-                            href={`/dashboard/blog/${post.slug}`}
-                            className="text-sm font-semibold text-gray-900 hover:text-indigo-600"
-                          >
-                            {post.title}
-                          </Link>
-                          <p className="sm:hidden text-xs text-gray-500">
-                            {post.author?.name ?? "Unknown"} ·{" "}
-                            {new Date(post.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="hidden sm:table-cell px-5 py-3.5 text-sm text-gray-500">
-                      {post.author?.name ?? "Unknown"}
-                    </td>
-                    <td className="hidden md:table-cell px-5 py-3.5 text-sm text-gray-500 tabular-nums">
-                      {new Date(post.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                          post.published
-                            ? "bg-green-100 text-green-700"
-                            : "bg-gray-100 text-gray-700"
-                        }`}
-                      >
-                        {post.published ? "Published" : "Draft"}
-                      </span>
-                    </td>
+                    <th
+                      scope="col"
+                      className="hidden sm:table-cell px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
+                    >
+                      Author
+                    </th>
+                    <th
+                      scope="col"
+                      className="hidden md:table-cell px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
+                    >
+                      Date
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
+                    >
+                      Status
+                    </th>
                     {isAdmin && (
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center justify-end gap-1">
-                          <Link
-                            href={`/dashboard/blog/${post.slug}/edit`}
-                            aria-label={`Edit ${post.title}`}
-                            className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Link>
-                          <button
-                            onClick={() => handleDelete(post)}
-                            disabled={deletingId === post.id}
-                            aria-label={`Delete ${post.title}`}
-                            className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 transition-colors"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </td>
+                      <th scope="col" className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        Actions
+                      </th>
                     )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {posts.map((post) => (
+                    <tr key={post.id} className="hover:bg-gray-50 transition-colors">
+                      <td className="px-5 py-3.5 max-w-[10rem] sm:max-w-md">
+                        <div className="flex items-center gap-3">
+                          {post.coverImageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={post.coverImageUrl}
+                              alt=""
+                              className="hidden sm:block h-10 w-10 shrink-0 rounded object-cover border border-gray-200"
+                            />
+                          ) : (
+                            <span className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded bg-gray-50 border border-gray-200 text-gray-300">
+                              <ImageIcon className="h-4 w-4" />
+                            </span>
+                          )}
+                          <div className="min-w-0">
+                            <Link
+                              href={`/dashboard/blog/${post.slug}`}
+                              className="block truncate text-sm font-semibold text-gray-900 hover:text-indigo-600"
+                              title={post.title}
+                            >
+                              {post.title}
+                            </Link>
+                            <p className="sm:hidden text-xs text-gray-500">
+                              {post.author?.name ?? "Unknown"} ·{" "}
+                              {new Date(post.createdAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="hidden sm:table-cell px-5 py-3.5 text-sm text-gray-500">
+                        {post.author?.name ?? "Unknown"}
+                      </td>
+                      <td className="hidden md:table-cell px-5 py-3.5 text-sm text-gray-500 tabular-nums">
+                        {new Date(post.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                            post.published
+                              ? "bg-green-100 text-green-700"
+                              : "bg-gray-100 text-gray-700"
+                          }`}
+                        >
+                          {post.published ? "Published" : "Draft"}
+                        </span>
+                      </td>
+                      {isAdmin && (
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center justify-end gap-1">
+                            <Link
+                              href={`/dashboard/blog/${post.slug}/edit`}
+                              aria-label={`Edit ${post.title}`}
+                              className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Link>
+                            <button
+                              onClick={() => handleDelete(post)}
+                              disabled={deletingId === post.id}
+                              aria-label={`Delete ${post.title}`}
+                              className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 transition-colors"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        </div>
       )}
     </div>
   );

@@ -181,7 +181,7 @@ export default function CampaignsPage() {
                   <tr key={campaign.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5 max-w-[10rem] sm:max-w-md">
                       <Link
-                        href={`/dashboard/campaigns/${campaign.id}`}
+                        href={`/dashboard/campaigns/${campaign.slug}`}
                         className="text-sm font-semibold text-gray-900 hover:text-indigo-600"
                       >
                         {campaign.title}
@@ -202,7 +202,7 @@ export default function CampaignsPage() {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center justify-end gap-1">
                           <Link
-                            href={`/dashboard/campaigns/${campaign.id}/edit`}
+                            href={`/dashboard/campaigns/${campaign.slug}/edit`}
                             aria-label={`Edit ${campaign.title}`}
                             className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
                           >
