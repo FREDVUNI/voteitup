@@ -13,6 +13,7 @@ import {
   MessageCircle,
   School,
   Mail,
+  LifeBuoy,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,12 +41,19 @@ const voterNavItem = {
   icon: GraduationCap,
 };
 
+const supportNavItem = {
+  href: "/dashboard/support",
+  label: "Support",
+  icon: LifeBuoy,
+};
+
 const superAdminNavItems = [
   { href: "/dashboard", label: "Overview", icon: BarChart },
   { href: "/dashboard/admin/schools", label: "Schools", icon: School },
   { href: "/dashboard/admin/users", label: "Users", icon: Users },
   { href: "/dashboard/admin/pricing", label: "Pricing", icon: Tag },
   { href: "/dashboard/admin/contact", label: "Contact Messages", icon: Mail },
+  supportNavItem,
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
@@ -56,7 +64,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const pathname = usePathname();
   const router = useRouter();
   const { school, user, logout } = useAuth();
-  const { unreadCount } = useMessages();
+  const { unreadCount, supportUnreadCount } = useMessages();
   const isAdmin = user?.role === "SCHOOL_ADMIN";
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
@@ -64,7 +72,13 @@ const Sidebar: React.FC<SidebarProps> = ({
     isSuperAdmin
       ? superAdminNavItems
       : isAdmin
-        ? [...baseNavItems.slice(0, 3), voterNavItem, ...baseNavItems.slice(3)]
+        ? [
+            ...baseNavItems.slice(0, 3),
+            voterNavItem,
+            ...baseNavItems.slice(3, 5),
+            supportNavItem,
+            baseNavItems[5],
+          ]
         : baseNavItems
   ).filter((item) => {
     if (item.href === "/dashboard/blog" && school?.plan?.blogEnabled === false)
@@ -148,6 +162,11 @@ const Sidebar: React.FC<SidebarProps> = ({
                   {item.href === "/dashboard/messages" && unreadCount > 0 && (
                     <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1.5 text-[10px] font-semibold text-white">
                       {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
+                  {item.href === "/dashboard/support" && supportUnreadCount > 0 && (
+                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1.5 text-[10px] font-semibold text-white">
+                      {supportUnreadCount > 99 ? "99+" : supportUnreadCount}
                     </span>
                   )}
                 </Link>

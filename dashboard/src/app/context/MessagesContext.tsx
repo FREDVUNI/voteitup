@@ -16,12 +16,14 @@ const POLL_MS = 15000;
 
 interface MessagesContextValue {
   unreadCount: number;
+  supportUnreadCount: number;
   notificationsEnabled: boolean;
   requestNotificationPermission: () => void;
 }
 
 const MessagesContext = createContext<MessagesContextValue>({
   unreadCount: 0,
+  supportUnreadCount: 0,
   notificationsEnabled: false,
   requestNotificationPermission: () => {},
 });
@@ -31,7 +33,9 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
   const previousCountRef = useRef<number | null>(null);
+  const previousSupportCountRef = useRef<number | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [supportUnreadCount, setSupportUnreadCount] = useState(0);
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
 
   useEffect(() => {
@@ -89,6 +93,57 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
     };
   }, [isAuthenticated, user?.role]);
 
+  useEffect(() => {
+    if (
+      !isAuthenticated ||
+      (user?.role !== "SCHOOL_ADMIN" && user?.role !== "SUPER_ADMIN")
+    ) {
+      setSupportUnreadCount(0);
+      previousSupportCountRef.current = null;
+      return;
+    }
+
+    let cancelled = false;
+
+    function poll() {
+      apiFetch<{ count: number }>("/support/unread-count")
+        .then(({ count }) => {
+          if (cancelled) return;
+          const prev = previousSupportCountRef.current;
+          if (
+            prev !== null &&
+            count > prev &&
+            typeof window !== "undefined" &&
+            "Notification" in window &&
+            Notification.permission === "granted" &&
+            !pathnameRef.current.startsWith("/dashboard/support")
+          ) {
+            const notification = new Notification(
+              "New support message on VoteItUp",
+              {
+                body: "You have a new support message waiting.",
+                icon: "/images/logo-icon.png",
+              },
+            );
+            notification.onclick = () => {
+              window.focus();
+              window.location.href = "/dashboard/support";
+            };
+          }
+          previousSupportCountRef.current = count;
+          setSupportUnreadCount(count);
+        })
+        .catch(() => {});
+    }
+
+    poll();
+    const interval = setInterval(poll, POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [isAuthenticated, user?.role]);
+
   function requestNotificationPermission() {
     if (typeof window === "undefined" || !("Notification" in window)) return;
     Notification.requestPermission().then((permission) => {
@@ -98,7 +153,12 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
 
   return (
     <MessagesContext.Provider
-      value={{ unreadCount, notificationsEnabled, requestNotificationPermission }}
+      value={{
+        unreadCount,
+        supportUnreadCount,
+        notificationsEnabled,
+        requestNotificationPermission,
+      }}
     >
       {children}
     </MessagesContext.Provider>

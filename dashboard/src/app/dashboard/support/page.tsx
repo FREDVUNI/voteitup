@@ -1,13 +1,22 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import SchoolSupportThread from "./SchoolSupportThread";
 import SupportInbox from "./SupportInbox";
 
 export default function SupportPage() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, isLoading } = useAuth();
 
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
+
+  useEffect(() => {
+    if (!isLoading && user?.role === "VOTER") {
+      router.replace("/dashboard");
+    }
+  }, [isLoading, user, router]);
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
