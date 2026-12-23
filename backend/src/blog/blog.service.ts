@@ -34,8 +34,18 @@ export class BlogService {
       ...(trimmedSearch
         ? {
             OR: [
-              { title: { contains: trimmedSearch, mode: 'insensitive' as const } },
-              { excerpt: { contains: trimmedSearch, mode: 'insensitive' as const } },
+              {
+                title: {
+                  contains: trimmedSearch,
+                  mode: 'insensitive' as const,
+                },
+              },
+              {
+                excerpt: {
+                  contains: trimmedSearch,
+                  mode: 'insensitive' as const,
+                },
+              },
             ],
           }
         : {}),

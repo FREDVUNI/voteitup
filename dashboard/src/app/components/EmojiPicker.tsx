@@ -12,8 +12,10 @@ const EMOJIS = [
 
 export default function EmojiPicker({
   onSelect,
+  align = "left",
 }: {
   onSelect: (emoji: string) => void;
+  align?: "left" | "right";
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -44,7 +46,11 @@ export default function EmojiPicker({
       </button>
 
       {isOpen && (
-        <div className="absolute bottom-full right-0 z-10 mb-2 w-64 card-surface bg-white p-2">
+        <div
+          className={`absolute bottom-full z-10 mb-2 w-64 card-surface bg-white p-2 ${
+            align === "right" ? "right-0" : "left-0"
+          }`}
+        >
           <div className="grid grid-cols-8 gap-0.5">
             {EMOJIS.map((emoji) => (
               <button

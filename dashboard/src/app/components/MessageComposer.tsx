@@ -122,7 +122,7 @@ export default function MessageComposer({
             />
           )}
         </div>
-        <EmojiPicker onSelect={(emoji) => setBody((prev) => prev + emoji)} />
+        <EmojiPicker align="right" onSelect={(emoji) => setBody((prev) => prev + emoji)} />
         <button
           type="submit"
           disabled={isSending || isUploading || (!body.trim() && !attachmentUrl)}

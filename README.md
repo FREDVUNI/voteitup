@@ -17,9 +17,9 @@ Once the backend, dashboard, and landing page are running locally (see setup bel
 | --- | --- | --- |
 | School Admin | `admin@greenvalley.edu` | `Demo1234!` |
 | Voter | `voter1@greenvalley.edu` | `Demo1234!` |
-| Super Admin (pricing) | `superadmin@voteitup.app` | `Demo1234!` |
+| Super Admin | `superadmin@voteitup.app` | `Demo1234!` |
 
-These are seeded in a local dev database only — they don't exist anywhere else. The Super Admin role isn't tied to a school; it only manages the platform's pricing plans (`/dashboard/admin/pricing`), shown live on the landing page's pricing section.
+These are seeded in a local dev database only — they don't exist anywhere else. The Super Admin role isn't tied to a school; it sees a platform-wide analytics Overview and manages pricing plans (`/dashboard/admin/pricing`), shown live on the landing page's pricing section.
 
 ---
 
@@ -35,11 +35,11 @@ This project is divided into three apps:
 
    - Built with **NestJS**, **Prisma**, and **PostgreSQL**.
    - JWT auth, multi-tenant by school, role-based access (`SUPER_ADMIN`, `SCHOOL_ADMIN`, `VOTER`).
-   - Modules: auth, users (voters), campaigns, polls, votes, blog, contact, plans (pricing).
+   - Modules: auth, users (voters/admins), campaigns, polls, votes, blog (with comments, reactions and attachments), messages (admin↔voter and voter↔voter), analytics, contact, plans (pricing).
 
 3. **Dashboard** (`dashboard/`)
    - Built with **Next.js**.
-   - Admins manage campaigns, polls, voters, and blog posts; voters log in to cast votes and read results. A separate Super Admin role manages pricing plans only.
+   - Admins manage campaigns, polls, voters, and blog posts; voters log in to cast votes, read results, and message other people at their school. A separate Super Admin role sees platform-wide analytics and manages pricing plans.
 
 ---
 
@@ -113,16 +113,21 @@ Runs on `http://localhost:3001`.
 ## What's implemented
 
 - School registration (creates a `School` + its first `SCHOOL_ADMIN` user) and login, JWT-based, with "remember me" and a password-reset flow (email link; falls back to a console-logged link if SMTP isn't configured).
-- Admins create campaigns (draft/active/closed), add polls with options to a campaign, add voter accounts, and edit/delete campaigns, blog posts, and voters directly from each table.
+- Admins create campaigns (draft/active/closed) and polls with options, add voter accounts, and edit/delete campaigns, blog posts, and voters directly from each table. Campaigns, like blog posts, are addressed by a human-readable slug in dashboard URLs rather than a raw numeric id.
 - Voters log in and cast one vote per poll while its campaign is active (enforced in the database, not just the UI); results are shown as live bar charts, plus a privacy-safe Venn diagram of voter overlap between two polls (aggregate counts only — never which voter chose which option).
-- A simple blog (admin-authored, publish/draft) and a public contact form, both scoped per school.
-- A platform-level Super Admin role that manages pricing plans from the dashboard; the landing page's pricing section reads them live from the API.
+- A blog (admin-authored, publish/draft, paginated and searchable) scoped per school. Posts and comments both support image/GIF attachments and emoji; comments also support toggleable emoji reactions. Composing a message or comment supports `@name` autocomplete to mention any other voter or admin at the same school.
+- Messaging: voters message their school admin (a single support-style thread), and voters can also message each other directly. Conversation lists are searchable and scroll independently of the page; unread messages show a badge in the sidebar, with an opt-in browser desktop notification for new messages.
+- Password management: every user can change their own password; School Admins can reset a voter's password, and the Super Admin can reset a School Admin's password.
+- A platform-level Super Admin role with a dashboard Overview (schools, users by role, campaigns by status, polls, votes, blog posts, a 14-day signup trend, and a top-schools table) and pricing-plan management; the landing page's pricing section reads plans live from the API.
+- A public contact form.
 
 ## Not yet built (by design, for a later pass)
 
 - Email verification for new accounts.
 - Public self-signup for voters (today, admins create voter accounts directly).
 - Billing — pricing is informational and super-admin-editable, but "Select Plan" leads to registration, not checkout.
+- True push notifications — today's "Enable notifications" is the browser Notification API triggered by polling, not a service-worker/VAPID push subscription that can wake a closed tab.
+- Further Super Admin configuration (subscriptions/complimentary accounts, Google login config, reCAPTCHA, logo, testimonials) — flagged as backlog, not yet built.
 
 ---
 

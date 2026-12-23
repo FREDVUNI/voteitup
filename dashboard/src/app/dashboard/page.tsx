@@ -39,11 +39,16 @@ function SuperAdminOverview() {
 
   const isLoading = stats === null && !error;
 
-  const tiles = [
-    { name: "Schools", stat: stats?.totalSchools, icon: School, href: "/dashboard/admin/users" },
+  const tiles: {
+    name: string;
+    stat: number | undefined;
+    icon: typeof School;
+    href?: string;
+  }[] = [
+    { name: "Schools", stat: stats?.totalSchools, icon: School },
     { name: "Users", stat: stats?.totalUsers, icon: Users, href: "/dashboard/admin/users" },
-    { name: "Campaigns", stat: stats?.totalCampaigns, icon: BarChart3, href: "/dashboard/admin/users" },
-    { name: "Votes Cast", stat: stats?.totalVotes, icon: Vote, href: "/dashboard/admin/users" },
+    { name: "Campaigns", stat: stats?.totalCampaigns, icon: BarChart3 },
+    { name: "Votes Cast", stat: stats?.totalVotes, icon: Vote },
   ];
 
   const signupSeries = (stats?.signupsByDay ?? []).map((d) => ({
@@ -80,12 +85,8 @@ function SuperAdminOverview() {
       )}
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-        {tiles.map((item) => (
-          <Link
-            key={item.name}
-            href={item.href}
-            className="card-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
-          >
+        {tiles.map((item) => {
+          const content = (
             <div className="flex items-center gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50">
                 <item.icon className="h-5 w-5 text-indigo-600" aria-hidden="true" />
@@ -99,8 +100,21 @@ function SuperAdminOverview() {
                 </p>
               </div>
             </div>
-          </Link>
-        ))}
+          );
+          return item.href ? (
+            <Link
+              key={item.name}
+              href={item.href}
+              className="card-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              {content}
+            </Link>
+          ) : (
+            <div key={item.name} className="card-surface p-5">
+              {content}
+            </div>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
