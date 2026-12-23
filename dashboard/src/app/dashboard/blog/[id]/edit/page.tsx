@@ -1,9 +1,9 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Info } from "lucide-react";
-import { apiFetch, ApiError } from "../../../../lib/api";
+import { Info, Upload, X } from "lucide-react";
+import { apiFetch, apiUpload, ApiError } from "../../../../lib/api";
 import { BlogPost } from "../../../../lib/types";
 import { useAuth } from "../../../../context/AuthContext";
 import PageLoader from "../../../../components/Spinner";
@@ -21,9 +21,36 @@ export default function EditBlogPostPage() {
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
+  const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [isUploadingCover, setIsUploadingCover] = useState(false);
+  const [coverImageError, setCoverImageError] = useState<string | null>(null);
   const [published, setPublished] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleCoverImageChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setCoverImageError(null);
+    setIsUploadingCover(true);
+    try {
+      const { url } = await apiUpload<{ url: string }>("/blog/cover-image", file);
+      setCoverImageUrl(url);
+    } catch (err) {
+      setCoverImageError(
+        err instanceof ApiError ? err.message : "Couldn't upload that image",
+      );
+    } finally {
+      setIsUploadingCover(false);
+    }
+  }
+
+  function handleRemoveCoverImage() {
+    setCoverImageUrl("");
+    setCoverImageError(null);
+  }
 
   useEffect(() => {
     if (!isLoading && user?.role !== "SCHOOL_ADMIN") {
@@ -38,6 +65,7 @@ export default function EditBlogPostPage() {
         setTitle(p.title);
         setExcerpt(p.excerpt ?? "");
         setContent(p.content);
+        setCoverImageUrl(p.coverImageUrl ?? "");
         setPublished(p.published);
       })
       .catch(() => setError("Could not load this post."));
@@ -64,6 +92,7 @@ export default function EditBlogPostPage() {
           title: title.trim(),
           excerpt: excerpt.trim() || undefined,
           content: content.trim(),
+          coverImageUrl: coverImageUrl.trim() || undefined,
           published,
         }),
       });
@@ -125,6 +154,50 @@ export default function EditBlogPostPage() {
             />
           </div>
           <div className="md:col-span-2">
+            <label className={labelClass}>Cover image (optional)</label>
+            <div className="mt-1.5">
+              {coverImageUrl ? (
+                <div className="relative inline-block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={coverImageUrl}
+                    alt="Cover preview"
+                    className="h-32 w-auto max-w-full rounded-lg object-cover border border-gray-200"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoverImage}
+                    aria-label="Remove cover image"
+                    className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-white hover:bg-gray-700"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <label className="flex h-24 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-gray-300 text-sm text-gray-500 hover:border-indigo-400 hover:text-indigo-600">
+                  {isUploadingCover ? (
+                    "Uploading..."
+                  ) : (
+                    <>
+                      <Upload className="h-4 w-4" />
+                      Click to upload an image
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/gif,image/webp"
+                    onChange={handleCoverImageChange}
+                    disabled={isUploadingCover}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+            {coverImageError && (
+              <p className="mt-1.5 text-xs text-red-500">{coverImageError}</p>
+            )}
+          </div>
+          <div className="md:col-span-2">
             <label className={labelClass}>Content</label>
             <textarea
               rows={10}
@@ -151,7 +224,7 @@ export default function EditBlogPostPage() {
         <div className="mt-6 flex items-center justify-between">
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isUploadingCover}
             className="btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition-transform hover:-translate-y-0.5"
           >
             {isSubmitting ? "Saving..." : "Save Changes"}
@@ -176,6 +249,7 @@ export default function EditBlogPostPage() {
           <li>Deleting a post can&apos;t be undone.</li>
           <li>The excerpt is optional — it&apos;s what shows in the posts list.</li>
           <li>Keep titles short and clear — they show as-is on the public blog.</li>
+          <li>Replacing the cover image removes the old one from the post.</li>
         </ul>
       </div>
       </div>

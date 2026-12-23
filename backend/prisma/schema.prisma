@@ -119,14 +119,15 @@ model Vote {
 }
 
 model BlogPost {
-  id        Int      @id @default(autoincrement())
-  title     String
-  slug      String
-  excerpt   String?
-  content   String
-  published Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            Int      @id @default(autoincrement())
+  title         String
+  slug          String
+  excerpt       String?
+  content       String
+  coverImageUrl String?
+  published     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   schoolId Int
   school   School @relation(fields: [schoolId], references: [id])

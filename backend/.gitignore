@@ -2,6 +2,9 @@
 /dist
 /node_modules
 
+# User-uploaded files (served from disk, not meant for version control)
+/uploads
+
 # Logs
 logs
 *.log

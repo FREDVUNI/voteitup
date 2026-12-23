@@ -107,3 +107,32 @@ export async function apiFetch<T>(
 
   return data as T;
 }
+
+// For endpoints that accept a file upload (multipart/form-data) rather than
+// JSON. Left out of apiFetch above since that wrapper always sends
+// Content-Type: application/json — the browser needs to set its own
+// multipart boundary here instead.
+export async function apiUpload<T>(path: string, file: File): Promise<T> {
+  const token = getToken();
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    const message = Array.isArray(data?.message)
+      ? data.message.join(", ")
+      : data?.message ?? `Upload failed with status ${res.status}`;
+    throw new ApiError(message, res.status);
+  }
+
+  return data as T;
+}

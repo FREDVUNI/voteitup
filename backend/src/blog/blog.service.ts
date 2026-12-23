@@ -59,6 +59,7 @@ export class BlogService {
         title: dto.title,
         excerpt: dto.excerpt,
         content: dto.content,
+        coverImageUrl: dto.coverImageUrl,
         published: dto.published ?? false,
         slug,
         schoolId: authUser.schoolId,
@@ -75,6 +76,7 @@ export class BlogService {
         title: dto.title,
         excerpt: dto.excerpt,
         content: dto.content,
+        coverImageUrl: dto.coverImageUrl,
         published: dto.published,
       },
     });

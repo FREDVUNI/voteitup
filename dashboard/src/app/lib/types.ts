@@ -76,6 +76,7 @@ export interface BlogPost {
   slug: string;
   excerpt: string | null;
   content: string;
+  coverImageUrl: string | null;
   published: boolean;
   createdAt: string;
   updatedAt: string;

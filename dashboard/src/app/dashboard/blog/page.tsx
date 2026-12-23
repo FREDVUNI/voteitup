@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Pencil, Trash2 } from "lucide-react";
+import { ImageIcon, Pencil, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
 import { BlogPost } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
@@ -140,16 +140,32 @@ export default function BlogPage() {
                 {filteredPosts.map((post) => (
                   <tr key={post.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5 max-w-[10rem] sm:max-w-md">
-                      <Link
-                        href={`/dashboard/blog/${post.id}`}
-                        className="text-sm font-semibold text-gray-900 hover:text-indigo-600"
-                      >
-                        {post.title}
-                      </Link>
-                      <p className="sm:hidden text-xs text-gray-500">
-                        {post.author?.name ?? "Unknown"} ·{" "}
-                        {new Date(post.createdAt).toLocaleDateString()}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        {post.coverImageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={post.coverImageUrl}
+                            alt=""
+                            className="hidden sm:block h-10 w-10 shrink-0 rounded object-cover border border-gray-200"
+                          />
+                        ) : (
+                          <span className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded bg-gray-50 border border-gray-200 text-gray-300">
+                            <ImageIcon className="h-4 w-4" />
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <Link
+                            href={`/dashboard/blog/${post.id}`}
+                            className="text-sm font-semibold text-gray-900 hover:text-indigo-600"
+                          >
+                            {post.title}
+                          </Link>
+                          <p className="sm:hidden text-xs text-gray-500">
+                            {post.author?.name ?? "Unknown"} ·{" "}
+                            {new Date(post.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="hidden sm:table-cell px-5 py-3.5 text-sm text-gray-500">
                       {post.author?.name ?? "Unknown"}

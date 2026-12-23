@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -7,8 +8,16 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { randomUUID } from 'crypto';
+import { diskStorage } from 'multer';
+import { extname, join } from 'path';
+import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -18,10 +27,16 @@ import { BlogService } from './blog.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 
+const COVER_IMAGE_DIR = join(process.cwd(), 'uploads', 'blog');
+const ALLOWED_IMAGE_TYPES = /^image\/(jpeg|png|gif|webp)$/;
+
 @Controller('blog')
 @UseGuards(JwtAuthGuard)
 export class BlogController {
-  constructor(private blogService: BlogService) {}
+  constructor(
+    private blogService: BlogService,
+    private configService: ConfigService,
+  ) {}
 
   @Get()
   list(@CurrentUser() user: AuthUser) {
@@ -38,6 +53,38 @@ export class BlogController {
   @Roles('SCHOOL_ADMIN')
   create(@CurrentUser() user: AuthUser, @Body() dto: CreatePostDto) {
     return this.blogService.create(user, dto);
+  }
+
+  @Post('cover-image')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: (_req, _file, cb) => {
+          mkdirSync(COVER_IMAGE_DIR, { recursive: true });
+          cb(null, COVER_IMAGE_DIR);
+        },
+        filename: (_req, file, cb) => {
+          cb(null, `${randomUUID()}${extname(file.originalname)}`);
+        },
+      }),
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        if (!ALLOWED_IMAGE_TYPES.test(file.mimetype)) {
+          cb(new BadRequestException('Only image files are allowed'), false);
+          return;
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  uploadCoverImage(@UploadedFile() file: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+    const origin = this.configService.get<string>('API_ORIGIN') ?? 'http://localhost:4000';
+    return { url: `${origin}/uploads/blog/${file.filename}` };
   }
 
   @Patch(':id')
