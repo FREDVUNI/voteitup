@@ -17,6 +17,7 @@ import { AuthUser } from '../common/types/auth-user';
 import { UsersService } from './users.service';
 import { CreateVoterDto } from './dto/create-voter.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { AdminResetPasswordDto } from './dto/admin-reset-password.dto';
 
 @Controller('users')
 @UseGuards(JwtAuthGuard)
@@ -60,5 +61,26 @@ export class UsersController {
     @Body() dto: ChangePasswordDto,
   ) {
     return this.usersService.changeOwnPassword(user, dto);
+  }
+
+  @Patch('voters/:id/password')
+  @UseGuards(RolesGuard)
+  @Roles('SCHOOL_ADMIN')
+  resetVoterPassword(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AdminResetPasswordDto,
+  ) {
+    return this.usersService.resetVoterPassword(user, id, dto);
+  }
+
+  @Patch('admins/:id/password')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN')
+  resetSchoolAdminPassword(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AdminResetPasswordDto,
+  ) {
+    return this.usersService.resetSchoolAdminPassword(id, dto);
   }
 }

@@ -1,8 +1,12 @@
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsOptional, IsString, IsUrl, MaxLength } from 'class-validator';
 
 export class SendMessageDto {
+  @IsOptional()
   @IsString()
-  @MinLength(1)
   @MaxLength(4000)
-  body: string;
+  body?: string;
+
+  @IsOptional()
+  @IsUrl({ require_tld: false })
+  attachmentUrl?: string;
 }

@@ -16,6 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
+import { useMessages } from "../context/MessagesContext";
 
 interface SidebarProps {
   isSidebarOpen: boolean;
@@ -50,6 +51,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const pathname = usePathname();
   const router = useRouter();
   const { school, user, logout } = useAuth();
+  const { unreadCount } = useMessages();
   const isAdmin = user?.role === "SCHOOL_ADMIN";
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
@@ -127,6 +129,11 @@ const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <item.icon className="h-4 w-4" />
                   <span className="text-sm font-medium">{item.label}</span>
+                  {item.href === "/dashboard/messages" && unreadCount > 0 && (
+                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-indigo-500 px-1.5 text-[10px] font-semibold text-white">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
                 </Link>
               </li>
             );

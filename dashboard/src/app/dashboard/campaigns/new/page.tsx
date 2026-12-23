@@ -80,7 +80,10 @@ export default function NewCampaignPage() {
             <input
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
               placeholder="Student Council Elections 2026"
             />
@@ -89,7 +92,10 @@ export default function NewCampaignPage() {
             <label className={labelClass}>Description</label>
             <textarea
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                setError(null);
+              }}
               rows={3}
               className={inputClass}
               placeholder="What is this campaign about?"
@@ -99,7 +105,10 @@ export default function NewCampaignPage() {
             <label className={labelClass}>Status</label>
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value as CampaignStatus)}
+              onChange={(e) => {
+                setStatus(e.target.value as CampaignStatus);
+                setError(null);
+              }}
               className={inputClass}
             >
               <option value="DRAFT">Draft</option>
@@ -112,7 +121,10 @@ export default function NewCampaignPage() {
             <input
               type="date"
               value={startsAt}
-              onChange={(e) => setStartsAt(e.target.value)}
+              onChange={(e) => {
+                setStartsAt(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
             />
           </div>
@@ -121,7 +133,10 @@ export default function NewCampaignPage() {
             <input
               type="date"
               value={endsAt}
-              onChange={(e) => setEndsAt(e.target.value)}
+              onChange={(e) => {
+                setEndsAt(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
             />
           </div>
@@ -149,7 +164,7 @@ export default function NewCampaignPage() {
           <Info className="h-4 w-4" />
           <h3 className="text-sm font-semibold">Creating a campaign</h3>
         </div>
-        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+        <ul className="mt-3 space-y-2 text-sm text-indigo-900/80 list-disc list-inside">
           <li>A campaign can hold multiple polls — group related elections together.</li>
           <li>Voters can only cast votes while the status is Active.</li>
           <li>Start and end dates are optional reminders — they don&apos;t automatically open or close voting.</li>

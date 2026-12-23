@@ -106,7 +106,10 @@ export default function NewBlogPostPage() {
             <input
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
               placeholder="Welcome to Student Council Elections 2026"
             />
@@ -116,7 +119,10 @@ export default function NewBlogPostPage() {
             <input
               type="text"
               value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
+              onChange={(e) => {
+                setExcerpt(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
               placeholder="A short teaser shown in the posts list"
             />
@@ -170,7 +176,10 @@ export default function NewBlogPostPage() {
             <textarea
               rows={10}
               value={content}
-              onChange={(e) => setContent(e.target.value)}
+              onChange={(e) => {
+                setContent(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
               placeholder="Write your post here..."
             />
@@ -204,7 +213,7 @@ export default function NewBlogPostPage() {
           <Info className="h-4 w-4" />
           <h3 className="text-sm font-semibold">Writing a post</h3>
         </div>
-        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+        <ul className="mt-3 space-y-2 text-sm text-indigo-900/80 list-disc list-inside">
           <li>The excerpt is optional — it&apos;s what shows in the posts list.</li>
           <li>A cover image makes a post stand out in the list — upload a JPG, PNG, GIF or WebP up to 5MB.</li>
           <li>Only published posts are visible to your voters.</li>

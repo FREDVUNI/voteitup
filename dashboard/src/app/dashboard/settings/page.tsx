@@ -142,7 +142,10 @@ export default function SettingsPage() {
                 <input
                   type="password"
                   value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  onChange={(e) => {
+                    setCurrentPassword(e.target.value);
+                    setPasswordError(null);
+                  }}
                   className={inputClass}
                   placeholder="••••••••"
                 />
@@ -152,7 +155,10 @@ export default function SettingsPage() {
                 <input
                   type="password"
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    setPasswordError(null);
+                  }}
                   className={inputClass}
                   placeholder="At least 8 characters"
                 />
@@ -162,7 +168,10 @@ export default function SettingsPage() {
                 <input
                   type="password"
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    setPasswordError(null);
+                  }}
                   className={inputClass}
                   placeholder="Re-enter new password"
                 />
@@ -190,7 +199,7 @@ export default function SettingsPage() {
             <Info className="h-4 w-4" />
             <h3 className="text-sm font-semibold">Changing your password</h3>
           </div>
-          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+          <ul className="mt-3 space-y-2 text-sm text-indigo-900/80 list-disc list-inside">
             <li>Choose a password you don&apos;t use anywhere else.</li>
             <li>You&apos;ll stay signed in on this device after changing it.</li>
             <li>Forgot your current password? Log out and use &ldquo;Forgot password?&rdquo; on the login screen instead.</li>

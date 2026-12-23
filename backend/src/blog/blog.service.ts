@@ -69,7 +69,11 @@ export class BlogService {
     });
   }
 
-  async createComment(authUser: AuthUser, postId: number, dto: CreateCommentDto) {
+  async createComment(
+    authUser: AuthUser,
+    postId: number,
+    dto: CreateCommentDto,
+  ) {
     await this.getOne(authUser, postId);
     return this.prisma.comment.create({
       data: {

@@ -117,6 +117,20 @@ export interface ConversationSummary {
   unreadCount: number;
 }
 
+export interface DirectoryPeer {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface DirectConversationSummary {
+  id: number;
+  peer: DirectoryPeer;
+  updatedAt: string;
+  lastMessage: Message | null;
+  unreadCount: number;
+}
+
 export interface Voter {
   id: number;
   name: string;

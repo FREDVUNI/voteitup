@@ -32,6 +32,7 @@ model School {
   campaigns     Campaign[]
   posts         BlogPost[]
   conversations Conversation[]
+  directConversations DirectConversation[]
 }
 
 model User {
@@ -52,6 +53,9 @@ model User {
   passwordResetTokens PasswordResetToken[]
   conversationsAsVoter Conversation[]    @relation("ConversationVoter")
   sentMessages         Message[]         @relation("MessageSender")
+  directConversationsAsA DirectConversation[] @relation("DirectConversationUserA")
+  directConversationsAsB DirectConversation[] @relation("DirectConversationUserB")
+  sentDirectMessages     DirectMessage[]      @relation("DirectMessageSender")
 }
 
 model PasswordResetToken {
@@ -173,16 +177,50 @@ model Conversation {
 }
 
 model Message {
-  id        Int       @id @default(autoincrement())
-  body      String
-  createdAt DateTime  @default(now())
-  readAt    DateTime?
+  id            Int       @id @default(autoincrement())
+  body          String?
+  attachmentUrl String?
+  createdAt     DateTime  @default(now())
+  readAt        DateTime?
 
   conversationId Int
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   senderId Int
   sender   User @relation("MessageSender", fields: [senderId], references: [id])
+}
+
+model DirectConversation {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schoolId Int
+  school   School @relation(fields: [schoolId], references: [id])
+
+  userAId Int
+  userA   User @relation("DirectConversationUserA", fields: [userAId], references: [id])
+
+  userBId Int
+  userB   User @relation("DirectConversationUserB", fields: [userBId], references: [id])
+
+  messages DirectMessage[]
+
+  @@unique([schoolId, userAId, userBId])
+}
+
+model DirectMessage {
+  id            Int       @id @default(autoincrement())
+  body          String?
+  attachmentUrl String?
+  createdAt     DateTime  @default(now())
+  readAt        DateTime?
+
+  conversationId Int
+  conversation   DirectConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  senderId Int
+  sender   User @relation("DirectMessageSender", fields: [senderId], references: [id])
 }
 
 model Plan {

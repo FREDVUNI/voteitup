@@ -10,6 +10,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/types/auth-user';
 import { CreateVoterDto } from './dto/create-voter.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { AdminResetPasswordDto } from './dto/admin-reset-password.dto';
 
 @Injectable()
 export class UsersService {
@@ -100,6 +101,42 @@ export class UsersService {
     const passwordHash = await bcrypt.hash(dto.newPassword, 10);
     await this.prisma.user.update({
       where: { id: user.id },
+      data: { passwordHash },
+    });
+    return { success: true };
+  }
+
+  async resetVoterPassword(
+    authUser: AuthUser,
+    voterId: number,
+    dto: AdminResetPasswordDto,
+  ) {
+    const voter = await this.prisma.user.findFirst({
+      where: { id: voterId, schoolId: authUser.schoolId, role: 'VOTER' },
+    });
+    if (!voter) {
+      throw new NotFoundException('Voter not found');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: voterId },
+      data: { passwordHash },
+    });
+    return { success: true };
+  }
+
+  async resetSchoolAdminPassword(adminId: number, dto: AdminResetPasswordDto) {
+    const admin = await this.prisma.user.findFirst({
+      where: { id: adminId, role: 'SCHOOL_ADMIN' },
+    });
+    if (!admin) {
+      throw new NotFoundException('School admin not found');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: adminId },
       data: { passwordHash },
     });
     return { success: true };

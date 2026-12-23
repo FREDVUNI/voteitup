@@ -106,7 +106,10 @@ export default function EditCampaignPage() {
             <input
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
               placeholder="Student Council Elections 2026"
             />
@@ -115,7 +118,10 @@ export default function EditCampaignPage() {
             <label className={labelClass}>Description</label>
             <textarea
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                setError(null);
+              }}
               rows={3}
               className={inputClass}
               placeholder="What is this campaign about?"
@@ -125,7 +131,10 @@ export default function EditCampaignPage() {
             <label className={labelClass}>Status</label>
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value as CampaignStatus)}
+              onChange={(e) => {
+                setStatus(e.target.value as CampaignStatus);
+                setError(null);
+              }}
               className={inputClass}
             >
               <option value="DRAFT">Draft</option>
@@ -138,7 +147,10 @@ export default function EditCampaignPage() {
             <input
               type="date"
               value={startsAt}
-              onChange={(e) => setStartsAt(e.target.value)}
+              onChange={(e) => {
+                setStartsAt(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
             />
           </div>
@@ -147,7 +159,10 @@ export default function EditCampaignPage() {
             <input
               type="date"
               value={endsAt}
-              onChange={(e) => setEndsAt(e.target.value)}
+              onChange={(e) => {
+                setEndsAt(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
             />
           </div>
@@ -182,7 +197,7 @@ export default function EditCampaignPage() {
           <Info className="h-4 w-4" />
           <h3 className="text-sm font-semibold">Editing a campaign</h3>
         </div>
-        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+        <ul className="mt-3 space-y-2 text-sm text-indigo-900/80 list-disc list-inside">
           <li>Switching status to Active opens voting right away for this campaign&apos;s polls.</li>
           <li>Switching to Closed stops new votes but keeps existing results visible.</li>
           <li>Changing the title or description doesn&apos;t affect existing polls or votes.</li>

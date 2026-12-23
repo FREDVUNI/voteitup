@@ -36,7 +36,9 @@ export class MailService {
       return;
     }
 
-    const from = this.config.get<string>('SMTP_FROM') ?? 'VoteItUp <no-reply@voteitup.app>';
+    const from =
+      this.config.get<string>('SMTP_FROM') ??
+      'VoteItUp <no-reply@voteitup.app>';
     await this.transporter.sendMail({ from, to, subject, text });
   }
 }

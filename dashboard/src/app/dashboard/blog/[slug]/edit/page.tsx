@@ -141,7 +141,10 @@ export default function EditBlogPostPage() {
             <input
               type="text"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
             />
           </div>
@@ -150,7 +153,10 @@ export default function EditBlogPostPage() {
             <input
               type="text"
               value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
+              onChange={(e) => {
+                setExcerpt(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
             />
           </div>
@@ -203,7 +209,10 @@ export default function EditBlogPostPage() {
             <textarea
               rows={10}
               value={content}
-              onChange={(e) => setContent(e.target.value)}
+              onChange={(e) => {
+                setContent(e.target.value);
+                setError(null);
+              }}
               className={inputClass}
             />
           </div>
@@ -245,7 +254,7 @@ export default function EditBlogPostPage() {
           <Info className="h-4 w-4" />
           <h3 className="text-sm font-semibold">Editing a post</h3>
         </div>
-        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+        <ul className="mt-3 space-y-2 text-sm text-indigo-900/80 list-disc list-inside">
           <li>Unchecking Published hides the post from voters right away.</li>
           <li>Deleting a post can&apos;t be undone.</li>
           <li>The excerpt is optional — it&apos;s what shows in the posts list.</li>

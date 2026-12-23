@@ -115,7 +115,8 @@ export class BlogController {
     if (!file) {
       throw new BadRequestException('No file uploaded');
     }
-    const origin = this.configService.get<string>('API_ORIGIN') ?? 'http://localhost:4000';
+    const origin =
+      this.configService.get<string>('API_ORIGIN') ?? 'http://localhost:4000';
     return { url: `${origin}/uploads/blog/${file.filename}` };
   }
 

@@ -77,7 +77,10 @@ export default function RegisterPage() {
               type="text"
               required
               value={schoolName}
-              onChange={(e) => setSchoolName(e.target.value)}
+              onChange={(e) => {
+                setSchoolName(e.target.value);
+                setError(null);
+              }}
               className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               placeholder="Riverside High School"
             />
@@ -90,7 +93,10 @@ export default function RegisterPage() {
               type="text"
               required
               value={adminName}
-              onChange={(e) => setAdminName(e.target.value)}
+              onChange={(e) => {
+                setAdminName(e.target.value);
+                setError(null);
+              }}
               className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               placeholder="Ada Admin"
             />
@@ -103,7 +109,10 @@ export default function RegisterPage() {
               type="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError(null);
+              }}
               className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               placeholder="you@school.edu"
             />
@@ -117,7 +126,10 @@ export default function RegisterPage() {
               required
               minLength={8}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError(null);
+              }}
               className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               placeholder="At least 8 characters"
             />

@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Send } from "lucide-react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Search, Send } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
 import { ConversationSummary, Message } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
@@ -32,7 +32,19 @@ export default function AdminInbox() {
   const [body, setBody] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  const visibleConversations = useMemo(() => {
+    if (!conversations) return [];
+    const q = query.trim().toLowerCase();
+    if (!q) return conversations;
+    return conversations.filter(
+      (c) =>
+        c.voter.name.toLowerCase().includes(q) ||
+        c.voter.email.toLowerCase().includes(q),
+    );
+  }, [conversations, query]);
 
   function loadConversations() {
     apiFetch<ConversationSummary[]>("/messages/conversations")
@@ -88,61 +100,77 @@ export default function AdminInbox() {
   }
 
   return (
-    <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
-          Messages
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Voter Messages</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Conversations with voters at your school.
-        </p>
-      </div>
+    <div className="space-y-3">
+      <p className="text-sm text-gray-500">
+        Conversations with voters at your school.
+      </p>
 
       <div className="card-surface flex overflow-hidden" style={{ height: "65vh" }}>
         <div
-          className={`w-full shrink-0 overflow-y-auto border-r border-gray-200 sm:block sm:w-80 ${
-            selectedId ? "hidden" : "block"
+          className={`flex w-full shrink-0 flex-col border-r border-gray-200 sm:flex sm:w-80 ${
+            selectedId ? "hidden" : "flex"
           }`}
         >
-          <div className="border-b border-gray-200 px-4 py-3">
+          <div className="shrink-0 border-b border-gray-200 px-4 py-3">
             <h2 className="text-sm font-semibold text-gray-900">Conversations</h2>
+            {conversations !== null && conversations.length > 0 && (
+              <div className="relative mt-2">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search voters..."
+                  className="w-full rounded-lg border border-gray-300 py-1.5 pl-8 pr-3 text-xs text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+            )}
           </div>
 
-          {conversations === null && <PageLoader label="Loading conversations..." />}
+          <div className="flex-1 overflow-y-auto">
+            {conversations === null && <PageLoader label="Loading conversations..." />}
 
-          {conversations !== null && conversations.length === 0 && (
-            <p className="p-4 text-sm text-gray-400">No messages from voters yet.</p>
-          )}
+            {conversations !== null && conversations.length === 0 && (
+              <p className="p-4 text-sm text-gray-400">No messages from voters yet.</p>
+            )}
 
-          {conversations?.map((c) => (
-            <button
-              key={c.id}
-              onClick={() => openConversation(c)}
-              className={`block w-full border-b border-gray-100 px-4 py-3 text-left transition-colors hover:bg-gray-50 ${
-                selectedId === c.id ? "bg-indigo-50/60" : ""
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
-                    {initials(c.voter.name)}
-                  </span>
-                  <span className="truncate text-sm font-semibold text-gray-900">
-                    {c.voter.name}
-                  </span>
+            {conversations !== null &&
+              conversations.length > 0 &&
+              visibleConversations.length === 0 && (
+                <p className="p-4 text-sm text-gray-400">
+                  Nothing matches &ldquo;{query}&rdquo;.
+                </p>
+              )}
+
+            {visibleConversations.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => openConversation(c)}
+                className={`block w-full border-b border-gray-100 px-4 py-3 text-left transition-colors hover:bg-gray-50 ${
+                  selectedId === c.id ? "bg-indigo-50/60" : ""
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
+                      {initials(c.voter.name)}
+                    </span>
+                    <span className="truncate text-sm font-semibold text-gray-900">
+                      {c.voter.name}
+                    </span>
+                  </div>
+                  {c.unreadCount > 0 && (
+                    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-[10px] font-semibold text-white">
+                      {c.unreadCount}
+                    </span>
+                  )}
                 </div>
-                {c.unreadCount > 0 && (
-                  <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-indigo-600 px-1.5 text-[10px] font-semibold text-white">
-                    {c.unreadCount}
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 truncate pl-[2.625rem] text-xs text-gray-500">
-                {c.lastMessage ? c.lastMessage.body : "No messages yet"}
-              </p>
-            </button>
-          ))}
+                <p className="mt-1 truncate pl-[2.625rem] text-xs text-gray-500">
+                  {c.lastMessage ? c.lastMessage.body : "No messages yet"}
+                </p>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className={`flex min-w-0 flex-1 flex-col ${selectedId ? "flex" : "hidden sm:flex"}`}>

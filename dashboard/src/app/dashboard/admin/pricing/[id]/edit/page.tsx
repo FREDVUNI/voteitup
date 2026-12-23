@@ -127,7 +127,10 @@ export default function EditPlanPage() {
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError(null);
+                  }}
                   className={inputClass}
                   placeholder="Pro"
                 />
@@ -138,7 +141,10 @@ export default function EditPlanPage() {
                   type="text"
                   inputMode="decimal"
                   value={price}
-                  onChange={(e) => setPrice(e.target.value)}
+                  onChange={(e) => {
+                    setPrice(e.target.value);
+                    setError(null);
+                  }}
                   className={inputClass}
                   placeholder="29"
                 />
@@ -147,7 +153,10 @@ export default function EditPlanPage() {
                 <label className={labelClass}>Billing interval</label>
                 <select
                   value={interval}
-                  onChange={(e) => setInterval(e.target.value as "month" | "year")}
+                  onChange={(e) => {
+                    setInterval(e.target.value as "month" | "year");
+                    setError(null);
+                  }}
                   className={inputClass}
                 >
                   <option value="month">Monthly</option>
@@ -160,7 +169,10 @@ export default function EditPlanPage() {
                 <input
                   type="text"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    setError(null);
+                  }}
                   className={inputClass}
                   placeholder="For growing schools running multiple campaigns"
                 />
@@ -259,7 +271,7 @@ export default function EditPlanPage() {
           <Info className="h-4 w-4" />
           <h3 className="text-sm font-semibold">Managing plans</h3>
         </div>
-        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+        <ul className="mt-3 space-y-2 text-sm text-indigo-900/80 list-disc list-inside">
           <li>Changes here go live immediately on the public pricing page.</li>
           <li>Sort order controls left-to-right position — lower numbers show first.</li>
           <li>Mark one plan &ldquo;Popular&rdquo; to highlight it with a badge.</li>

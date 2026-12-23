@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { apiFetch } from "../../../lib/api";
+import { KeyRound } from "lucide-react";
+import { apiFetch, ApiError } from "../../../lib/api";
 import { PlatformUser, Role } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
+import { useToast } from "../../../context/ToastContext";
 import PageLoader from "../../../components/Spinner";
 import TableSearch from "../../../components/TableSearch";
 import SortableTh from "../../../components/SortableTh";
@@ -43,6 +45,7 @@ function initials(name: string): string {
 export default function PlatformUsersPage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
+  const { showSuccess, showError } = useToast();
 
   const [users, setUsers] = useState<PlatformUser[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +54,10 @@ export default function PlatformUsersPage() {
   const [roleFilter, setRoleFilter] = useState<Role | "ALL">("ALL");
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [resettingUser, setResettingUser] = useState<PlatformUser | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [isResetting, setIsResetting] = useState(false);
 
   useEffect(() => {
     if (!isLoading && user?.role !== "SUPER_ADMIN") {
@@ -110,6 +117,40 @@ export default function PlatformUsersPage() {
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
+
+  function openResetPassword(platformUser: PlatformUser) {
+    setResettingUser(platformUser);
+    setNewPassword("");
+    setResetError(null);
+  }
+
+  async function handleResetPassword(e: FormEvent) {
+    e.preventDefault();
+    if (!resettingUser) return;
+    setResetError(null);
+
+    if (newPassword.length < 8) {
+      setResetError("New password must be at least 8 characters.");
+      return;
+    }
+
+    setIsResetting(true);
+    try {
+      await apiFetch(`/users/admins/${resettingUser.id}/password`, {
+        method: "PATCH",
+        body: JSON.stringify({ newPassword }),
+      });
+      showSuccess(`Password reset for ${resettingUser.name}.`);
+      setResettingUser(null);
+    } catch (err) {
+      const message =
+        err instanceof ApiError ? err.message : "Could not reset password.";
+      setResetError(message);
+      showError(message);
+    } finally {
+      setIsResetting(false);
+    }
+  }
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
@@ -211,6 +252,9 @@ export default function PlatformUsersPage() {
                       onClick={() => toggleSort("createdAt")}
                       className="hidden lg:table-cell"
                     />
+                    <th scope="col" className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -246,6 +290,20 @@ export default function PlatformUsersPage() {
                       </td>
                       <td className="hidden lg:table-cell px-5 py-3 text-sm text-gray-500 tabular-nums">
                         {new Date(u.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-5 py-3">
+                        <div className="flex items-center justify-end">
+                          {u.role === "SCHOOL_ADMIN" && (
+                            <button
+                              onClick={() => openResetPassword(u)}
+                              aria-label={`Reset password for ${u.name}`}
+                              title="Reset password"
+                              className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                            >
+                              <KeyRound className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -292,6 +350,63 @@ export default function PlatformUsersPage() {
           </>
         )}
       </div>
+
+      {resettingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4">
+          <div className="card-surface w-full max-w-sm bg-white">
+            <div className="border-b border-gray-100 px-6 py-4">
+              <h2 className="text-sm font-semibold text-gray-900">
+                Reset password
+              </h2>
+              <p className="mt-0.5 text-xs text-gray-500">
+                For {resettingUser.name} ({resettingUser.email})
+              </p>
+            </div>
+            <form onSubmit={handleResetPassword} noValidate className="p-6">
+              <label className="block text-sm font-semibold text-gray-700">
+                New password
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={newPassword}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  setResetError(null);
+                }}
+                className="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                placeholder="At least 8 characters"
+              />
+              <p className="mt-1.5 text-xs text-gray-400">
+                Share this with the admin — they can change it after logging in.
+              </p>
+
+              {resetError && (
+                <p className="mt-3 text-sm text-red-600" role="alert">
+                  {resetError}
+                </p>
+              )}
+
+              <div className="mt-5 flex items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={isResetting}
+                  className="btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition-transform hover:-translate-y-0.5"
+                >
+                  {isResetting ? "Resetting..." : "Reset Password"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResettingUser(null)}
+                  className="text-sm font-medium text-gray-600 hover:text-gray-900"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

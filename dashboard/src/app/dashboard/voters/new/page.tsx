@@ -91,7 +91,10 @@ export default function NewVoterPage() {
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setError(null);
+                  }}
                   className={inputClass}
                   placeholder="Ada Student"
                 />
@@ -101,7 +104,10 @@ export default function NewVoterPage() {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError(null);
+                  }}
                   className={inputClass}
                   placeholder="student@school.edu"
                 />
@@ -111,7 +117,10 @@ export default function NewVoterPage() {
                 <input
                   type="text"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError(null);
+                  }}
                   className={inputClass}
                   placeholder="At least 8 characters"
                 />
@@ -151,7 +160,7 @@ export default function NewVoterPage() {
             <Info className="h-4 w-4" />
             <h3 className="text-sm font-semibold">Adding voters</h3>
           </div>
-          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+          <ul className="mt-3 space-y-2 text-sm text-indigo-900/80 list-disc list-inside">
             <li>Each voter gets one login tied to your school.</li>
             <li>They can vote once per poll while a campaign is active.</li>
             <li>The temporary password is a starting point — they can change it anytime in Settings.</li>

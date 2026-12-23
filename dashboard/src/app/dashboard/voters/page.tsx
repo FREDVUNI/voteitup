@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { KeyRound, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
 import { Voter } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
@@ -36,6 +36,10 @@ export default function VotersPage() {
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [resettingVoter, setResettingVoter] = useState<Voter | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [resetError, setResetError] = useState<string | null>(null);
+  const [isResetting, setIsResetting] = useState(false);
 
   useEffect(() => {
     if (!isLoading && user?.role !== "SCHOOL_ADMIN") {
@@ -110,6 +114,39 @@ export default function VotersPage() {
       );
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  function openResetPassword(voter: Voter) {
+    setResettingVoter(voter);
+    setNewPassword("");
+    setResetError(null);
+  }
+
+  async function handleResetPassword(e: FormEvent) {
+    e.preventDefault();
+    if (!resettingVoter) return;
+    setResetError(null);
+
+    if (newPassword.length < 8) {
+      setResetError("New password must be at least 8 characters.");
+      return;
+    }
+
+    setIsResetting(true);
+    try {
+      await apiFetch(`/users/voters/${resettingVoter.id}/password`, {
+        method: "PATCH",
+        body: JSON.stringify({ newPassword }),
+      });
+      showSuccess(`Password reset for ${resettingVoter.name}.`);
+      setResettingVoter(null);
+    } catch (err) {
+      setResetError(
+        err instanceof ApiError ? err.message : "Could not reset password.",
+      );
+    } finally {
+      setIsResetting(false);
     }
   }
 
@@ -227,11 +264,20 @@ export default function VotersPage() {
                         {new Date(voter.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-5 py-3">
-                        <div className="flex items-center justify-end">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => openResetPassword(voter)}
+                            aria-label={`Reset password for ${voter.name}`}
+                            title="Reset password"
+                            className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                          >
+                            <KeyRound className="h-4 w-4" />
+                          </button>
                           <button
                             onClick={() => handleDelete(voter)}
                             disabled={deletingId === voter.id}
                             aria-label={`Remove ${voter.name}`}
+                            title="Remove voter"
                             className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 transition-colors"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -283,6 +329,63 @@ export default function VotersPage() {
           </>
         )}
       </div>
+
+      {resettingVoter && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4">
+          <div className="card-surface w-full max-w-sm bg-white">
+            <div className="border-b border-gray-100 px-6 py-4">
+              <h2 className="text-sm font-semibold text-gray-900">
+                Reset password
+              </h2>
+              <p className="mt-0.5 text-xs text-gray-500">
+                For {resettingVoter.name} ({resettingVoter.email})
+              </p>
+            </div>
+            <form onSubmit={handleResetPassword} noValidate className="p-6">
+              <label className="block text-sm font-semibold text-gray-700">
+                New password
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={newPassword}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  setResetError(null);
+                }}
+                className="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                placeholder="At least 8 characters"
+              />
+              <p className="mt-1.5 text-xs text-gray-400">
+                Share this with the voter — they can change it after logging in.
+              </p>
+
+              {resetError && (
+                <p className="mt-3 text-sm text-red-600" role="alert">
+                  {resetError}
+                </p>
+              )}
+
+              <div className="mt-5 flex items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={isResetting}
+                  className="btn-gradient disabled:opacity-60 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition-transform hover:-translate-y-0.5"
+                >
+                  {isResetting ? "Resetting..." : "Reset Password"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResettingVoter(null)}
+                  className="text-sm font-medium text-gray-600 hover:text-gray-900"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

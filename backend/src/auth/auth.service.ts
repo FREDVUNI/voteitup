@@ -169,12 +169,10 @@ export class AuthService {
       where: { tokenHash },
     });
 
-    if (
-      !resetToken ||
-      resetToken.usedAt ||
-      resetToken.expiresAt < new Date()
-    ) {
-      throw new BadRequestException('This reset link is invalid or has expired.');
+    if (!resetToken || resetToken.usedAt || resetToken.expiresAt < new Date()) {
+      throw new BadRequestException(
+        'This reset link is invalid or has expired.',
+      );
     }
 
     const passwordHash = await bcrypt.hash(dto.newPassword, 10);

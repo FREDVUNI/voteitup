@@ -54,18 +54,12 @@ export default function VoterThread() {
   }
 
   return (
-    <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
-          Messages
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Contact Your School</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Send a message to your school&apos;s admin team — any admin can reply here.
-        </p>
-      </div>
+    <div className="space-y-3">
+      <p className="text-sm text-gray-500">
+        Send a message to your school&apos;s admin team — any admin can reply here.
+      </p>
 
-      <div className="card-surface flex flex-col" style={{ height: "65vh" }}>
+      <div className="card-surface flex flex-col" style={{ height: "60vh" }}>
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {messages === null && <PageLoader label="Loading messages..." />}
 
