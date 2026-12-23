@@ -14,7 +14,7 @@ import {
   Vote,
 } from "lucide-react";
 import { apiFetch } from "../lib/api";
-import { BlogPost, Campaign, Poll, PlatformStats, Voter } from "../lib/types";
+import { BlogPost, Campaign, Paginated, Poll, PlatformStats, Voter } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/StatusBadge";
 import BarChart from "../components/BarChart";
@@ -237,13 +237,13 @@ export default function DashboardOverview() {
     Promise.all([
       apiFetch<Campaign[]>("/campaigns"),
       isAdmin ? apiFetch<Voter[]>("/users/voters") : Promise.resolve([]),
-      apiFetch<BlogPost[]>("/blog"),
+      apiFetch<Paginated<BlogPost>>("/blog?pageSize=100"),
       isAdmin ? apiFetch<Poll[]>("/polls") : Promise.resolve([]),
     ])
       .then(([c, v, p, pl]) => {
         setCampaigns(c);
         setVoters(v);
-        setPosts(p);
+        setPosts(p.items);
         setPolls(pl);
       })
       .catch(() => setError("Could not load your dashboard data."));

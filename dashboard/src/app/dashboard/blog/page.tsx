@@ -2,14 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ImageIcon,
-  LayoutGrid,
-  List,
-  MessageCircle,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+import { LayoutGrid, List, MessageCircle, Pencil, Trash2 } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
 import { BlogPost, Paginated } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
@@ -17,6 +10,7 @@ import { useToast } from "../../context/ToastContext";
 import PageLoader from "../../components/Spinner";
 import TableSearch from "../../components/TableSearch";
 import Pagination from "../../components/Pagination";
+import BlogCoverPlaceholder from "../../components/BlogCoverPlaceholder";
 
 const PAGE_SIZE = 6;
 
@@ -184,9 +178,10 @@ export default function BlogPage() {
                       className="h-48 sm:h-64 w-full object-cover border-b border-gray-200"
                     />
                   ) : (
-                    <div className="flex h-48 sm:h-64 w-full items-center justify-center border-b border-gray-200 bg-gray-50 text-gray-300">
-                      <ImageIcon className="h-10 w-10" />
-                    </div>
+                    <BlogCoverPlaceholder
+                      className="h-48 sm:h-64 w-full border-b border-gray-200"
+                      iconClassName="h-9 w-9"
+                    />
                   )}
                   <div className="p-5 sm:p-6">
                     <div className="flex items-center gap-2 text-xs text-gray-500 mb-2.5">
@@ -219,45 +214,67 @@ export default function BlogPage() {
           )}
 
           {posts !== null && posts.length > 0 && viewMode === "grid" && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {posts.map((post) => (
-                <Link
-                  key={post.id}
-                  href={`/dashboard/blog/${post.slug}`}
-                  className="card-surface overflow-hidden group block"
-                >
-                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-gray-200 bg-gray-50">
-                    {post.coverImageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={post.coverImageUrl}
-                        alt=""
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-gray-300">
-                        <ImageIcon className="h-8 w-8" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-3.5">
-                    <h2 className="text-sm font-bold text-gray-900 line-clamp-2 leading-snug">
-                      {post.title}
-                    </h2>
-                    <div className="mt-2 flex items-center justify-between gap-2 text-xs text-gray-500">
-                      <span className="truncate">{post.author?.name ?? "Unknown"}</span>
-                      <span className="flex items-center gap-1 shrink-0">
-                        <MessageCircle className="h-3.5 w-3.5" />
-                        {post._count?.comments ?? 0}
-                      </span>
+            <div className="card-surface p-5 sm:p-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
+                {posts.map((post) => (
+                  <Link
+                    key={post.id}
+                    href={`/dashboard/blog/${post.slug}`}
+                    className="group block -m-2 rounded-lg p-2 transition-colors hover:bg-gray-50"
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-gray-50">
+                      {post.coverImageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={post.coverImageUrl}
+                          alt=""
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <BlogCoverPlaceholder className="h-full w-full" />
+                      )}
                     </div>
-                  </div>
-                </Link>
-              ))}
+                    <div className="pt-3.5">
+                      <h2 className="text-base font-bold text-gray-900 line-clamp-2 leading-snug">
+                        {post.title}
+                      </h2>
+                      {post.excerpt && (
+                        <p className="mt-1.5 text-sm text-gray-500 line-clamp-2">
+                          {post.excerpt}
+                        </p>
+                      )}
+                      <div className="mt-3 flex items-center gap-2 text-xs text-gray-500">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[9px] font-semibold text-indigo-700">
+                          {initials(post.author?.name ?? "?")}
+                        </span>
+                        <span className="truncate font-medium text-gray-700">
+                          {post.author?.name ?? "Unknown"}
+                        </span>
+                        <span>·</span>
+                        <span className="shrink-0">
+                          {new Date(post.createdAt).toLocaleDateString()}
+                        </span>
+                        <span className="ml-auto flex items-center gap-1 shrink-0">
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          {post._count?.comments ?? 0}
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              {totalPages > 1 && (
+                <Pagination
+                  page={page}
+                  totalPages={totalPages}
+                  onChange={setPage}
+                  className="-mx-5 sm:-mx-6 -mb-5 sm:-mb-6 mt-6 px-5 sm:px-6"
+                />
+              )}
             </div>
           )}
 
-          {posts !== null && posts.length > 0 && (
+          {posts !== null && posts.length > 0 && viewMode === "list" && (
             <div className="card-surface">
               <Pagination page={page} totalPages={totalPages} onChange={setPage} />
             </div>
@@ -340,9 +357,10 @@ export default function BlogPage() {
                               className="hidden sm:block h-10 w-10 shrink-0 rounded object-cover border border-gray-200"
                             />
                           ) : (
-                            <span className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded bg-gray-50 border border-gray-200 text-gray-300">
-                              <ImageIcon className="h-4 w-4" />
-                            </span>
+                            <BlogCoverPlaceholder
+                              className="hidden sm:flex h-10 w-10 shrink-0 border border-gray-200"
+                              iconClassName="h-4 w-4"
+                            />
                           )}
                           <div className="min-w-0">
                             <Link
