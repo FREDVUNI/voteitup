@@ -22,6 +22,9 @@ export interface School {
   id: number;
   name: string;
   slug: string;
+  subscriptionStatus?: SubscriptionStatus;
+  expiresAt?: string | null;
+  isExpired?: boolean;
   plan: SchoolPlanSummary | null;
 }
 
@@ -53,6 +56,8 @@ export interface PlatformSchool {
   name: string;
   slug: string;
   subscriptionStatus: SubscriptionStatus;
+  expiresAt: string | null;
+  isExpired: boolean;
   createdAt: string;
   plan: {
     id: number;

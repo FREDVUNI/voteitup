@@ -29,6 +29,40 @@ function usageLabel(used: number, limit: number | null) {
   return limit === null ? `${used} / unlimited` : `${used} / ${limit}`;
 }
 
+function toDateInputValue(iso: string | null): string {
+  if (!iso) return "";
+  return iso.slice(0, 10);
+}
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+function expiryBadge(school: PlatformSchool) {
+  if (school.subscriptionStatus === "ACTIVE" || school.subscriptionStatus === "CANCELED") {
+    return <span className="text-gray-400">—</span>;
+  }
+  if (!school.expiresAt) {
+    return <span className="text-gray-500">No end date</span>;
+  }
+  const expiresAt = new Date(school.expiresAt);
+  const formatted = expiresAt.toLocaleDateString();
+  if (school.isExpired) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
+        Expired {formatted}
+      </span>
+    );
+  }
+  const daysLeft = (expiresAt.getTime() - Date.now()) / MS_PER_DAY;
+  if (daysLeft <= 3) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+        Ends {formatted}
+      </span>
+    );
+  }
+  return <span className="text-gray-500">{formatted}</span>;
+}
+
 export default function SuperAdminSchoolsPage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
@@ -45,8 +79,15 @@ export default function SuperAdminSchoolsPage() {
   const [adminEmail, setAdminEmail] = useState("");
   const [newPlanId, setNewPlanId] = useState<string>("");
   const [newStatus, setNewStatus] = useState<SubscriptionStatus>("ACTIVE");
+  const [newExpiresAt, setNewExpiresAt] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [pendingStatusEdit, setPendingStatusEdit] = useState<{
+    schoolId: number;
+    status: SubscriptionStatus;
+    expiresAt: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!isLoading && user?.role !== "SUPER_ADMIN") {
@@ -75,6 +116,7 @@ export default function SuperAdminSchoolsPage() {
     setAdminName("");
     setAdminEmail("");
     setNewStatus("ACTIVE");
+    setNewExpiresAt("");
     setFormError(null);
     setShowNewForm(true);
   }
@@ -91,6 +133,10 @@ export default function SuperAdminSchoolsPage() {
       setFormError("Please choose a plan.");
       return;
     }
+    if (newStatus === "TRIALING" && !newExpiresAt) {
+      setFormError("Trialing schools need an end date.");
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -104,6 +150,9 @@ export default function SuperAdminSchoolsPage() {
             adminEmail: adminEmail.trim(),
             planId: Number(newPlanId),
             subscriptionStatus: newStatus,
+            ...((newStatus === "TRIALING" || newStatus === "COMPLIMENTARY") && newExpiresAt
+              ? { expiresAt: new Date(newExpiresAt).toISOString() }
+              : {}),
           }),
         },
       );
@@ -125,6 +174,8 @@ export default function SuperAdminSchoolsPage() {
       const updated = await apiFetch<{
         id: number;
         subscriptionStatus: SubscriptionStatus;
+        expiresAt: string | null;
+        isExpired: boolean;
         plan: { id: number; name: string; maxVoters: number | null; maxActiveCampaigns: number | null };
       }>(`/super-admin/schools/${school.id}`, {
         method: "PATCH",
@@ -134,7 +185,13 @@ export default function SuperAdminSchoolsPage() {
         (prev) =>
           prev?.map((s) =>
             s.id === school.id
-              ? { ...s, plan: updated.plan, subscriptionStatus: updated.subscriptionStatus }
+              ? {
+                  ...s,
+                  plan: updated.plan,
+                  subscriptionStatus: updated.subscriptionStatus,
+                  expiresAt: updated.expiresAt,
+                  isExpired: updated.isExpired,
+                }
               : s,
           ) ?? prev,
       );
@@ -146,24 +203,55 @@ export default function SuperAdminSchoolsPage() {
     }
   }
 
+  function handleStatusSelect(school: PlatformSchool, status: SubscriptionStatus) {
+    if (status === "TRIALING" || status === "COMPLIMENTARY") {
+      setPendingStatusEdit({
+        schoolId: school.id,
+        status,
+        expiresAt: toDateInputValue(school.expiresAt),
+      });
+      return;
+    }
+    setPendingStatusEdit(null);
+    handleStatusChange(school, status);
+  }
+
   async function handleStatusChange(
     school: PlatformSchool,
     status: SubscriptionStatus,
+    expiresAt?: string,
   ) {
+    if (status === "TRIALING" && !expiresAt) {
+      showError("Trialing schools need an end date.");
+      return;
+    }
     setSavingId(school.id);
     try {
-      const updated = await apiFetch<{ subscriptionStatus: SubscriptionStatus }>(
-        `/super-admin/schools/${school.id}`,
-        { method: "PATCH", body: JSON.stringify({ subscriptionStatus: status }) },
-      );
+      const updated = await apiFetch<{
+        subscriptionStatus: SubscriptionStatus;
+        expiresAt: string | null;
+        isExpired: boolean;
+      }>(`/super-admin/schools/${school.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          subscriptionStatus: status,
+          ...(expiresAt ? { expiresAt: new Date(expiresAt).toISOString() } : {}),
+        }),
+      });
       setSchools(
         (prev) =>
           prev?.map((s) =>
             s.id === school.id
-              ? { ...s, subscriptionStatus: updated.subscriptionStatus }
+              ? {
+                  ...s,
+                  subscriptionStatus: updated.subscriptionStatus,
+                  expiresAt: updated.expiresAt,
+                  isExpired: updated.isExpired,
+                }
               : s,
           ) ?? prev,
       );
+      setPendingStatusEdit(null);
       showSuccess(`${school.name} is now ${statusLabels[status].toLowerCase()}.`);
     } catch (err) {
       showError(err instanceof ApiError ? err.message : "Could not update status.");
@@ -222,6 +310,9 @@ export default function SuperAdminSchoolsPage() {
                   <th scope="col" className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Status
                   </th>
+                  <th scope="col" className="hidden sm:table-cell px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    Expires
+                  </th>
                   <th scope="col" className="hidden md:table-cell px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Voters
                   </th>
@@ -256,10 +347,10 @@ export default function SuperAdminSchoolsPage() {
                     </td>
                     <td className="px-5 py-3">
                       <select
-                        value={school.subscriptionStatus}
+                        value={pendingStatusEdit?.schoolId === school.id ? pendingStatusEdit.status : school.subscriptionStatus}
                         disabled={savingId === school.id}
                         onChange={(e) =>
-                          handleStatusChange(school, e.target.value as SubscriptionStatus)
+                          handleStatusSelect(school, e.target.value as SubscriptionStatus)
                         }
                         className={`${selectClass} ${statusStyles[school.subscriptionStatus]}`}
                       >
@@ -269,6 +360,39 @@ export default function SuperAdminSchoolsPage() {
                           </option>
                         ))}
                       </select>
+                      {pendingStatusEdit?.schoolId === school.id && (
+                        <div className="mt-2 flex items-center gap-1.5">
+                          <input
+                            type="date"
+                            autoFocus
+                            value={pendingStatusEdit.expiresAt}
+                            onChange={(e) =>
+                              setPendingStatusEdit({ ...pendingStatusEdit, expiresAt: e.target.value })
+                            }
+                            className="rounded-md border border-gray-300 px-1.5 py-1 text-xs text-gray-700 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                          />
+                          <button
+                            type="button"
+                            disabled={savingId === school.id}
+                            onClick={() =>
+                              handleStatusChange(school, pendingStatusEdit.status, pendingStatusEdit.expiresAt)
+                            }
+                            className="rounded-md bg-indigo-600 px-2 py-1 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingStatusEdit(null)}
+                            className="text-xs font-medium text-gray-500 hover:text-gray-700"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                    <td className="hidden sm:table-cell px-5 py-3 text-sm">
+                      {expiryBadge(school)}
                     </td>
                     <td className="hidden md:table-cell px-5 py-3 text-sm text-gray-500 tabular-nums">
                       {usageLabel(school.voterCount, school.plan.maxVoters)}
@@ -288,14 +412,32 @@ export default function SuperAdminSchoolsPage() {
       </div>
 
       {showNewForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4">
-          <div className="card-surface w-full max-w-md bg-white">
-            <div className="border-b border-gray-100 px-6 py-4">
-              <h2 className="text-sm font-semibold text-gray-900">New School</h2>
-              <p className="mt-0.5 text-xs text-gray-500">
-                Creates the school and its admin account, then emails the admin
-                a link to set their password.
-              </p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-4"
+          onClick={() => setShowNewForm(false)}
+        >
+          <div
+            className="card-surface w-full max-w-md bg-white"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="border-b border-gray-100 px-6 py-4 flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900">New School</h2>
+                <p className="mt-0.5 text-xs text-gray-500">
+                  Creates the school and its admin account, then emails the admin
+                  a link to set their password.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowNewForm(false)}
+                aria-label="Close"
+                className="shrink-0 rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">
+                  <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                </svg>
+              </button>
             </div>
             <form onSubmit={handleCreateSchool} noValidate className="p-6 space-y-4">
               <div>
@@ -367,7 +509,10 @@ export default function SuperAdminSchoolsPage() {
                   </label>
                   <select
                     value={newStatus}
-                    onChange={(e) => setNewStatus(e.target.value as SubscriptionStatus)}
+                    onChange={(e) => {
+                      setNewStatus(e.target.value as SubscriptionStatus);
+                      setFormError(null);
+                    }}
                     className="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   >
                     {(Object.keys(statusLabels) as SubscriptionStatus[]).map((s) => (
@@ -378,6 +523,28 @@ export default function SuperAdminSchoolsPage() {
                   </select>
                 </div>
               </div>
+
+              {(newStatus === "TRIALING" || newStatus === "COMPLIMENTARY") && (
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700">
+                    End date{newStatus === "COMPLIMENTARY" ? " (optional)" : ""}
+                  </label>
+                  <input
+                    type="date"
+                    value={newExpiresAt}
+                    onChange={(e) => {
+                      setNewExpiresAt(e.target.value);
+                      setFormError(null);
+                    }}
+                    className="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  />
+                  {newStatus === "COMPLIMENTARY" && (
+                    <p className="mt-1 text-xs text-gray-500">
+                      Leave blank for an indefinite complimentary grant.
+                    </p>
+                  )}
+                </div>
+              )}
 
               {formError && (
                 <p className="text-sm text-red-600" role="alert">

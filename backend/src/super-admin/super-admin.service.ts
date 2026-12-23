@@ -59,7 +59,10 @@ export class SuperAdminService {
       slug: school.slug,
       subscriptionStatus: school.subscriptionStatus,
       expiresAt: school.expiresAt,
-      isExpired: isSubscriptionExpired(school.subscriptionStatus, school.expiresAt),
+      isExpired: isSubscriptionExpired(
+        school.subscriptionStatus,
+        school.expiresAt,
+      ),
       createdAt: school.createdAt,
       plan: {
         id: school.plan.id,
@@ -89,7 +92,10 @@ export class SuperAdminService {
 
     const subscriptionStatus = dto.subscriptionStatus ?? 'ACTIVE';
     let expiresAt: Date | null = null;
-    if (subscriptionStatus === 'TRIALING' || subscriptionStatus === 'COMPLIMENTARY') {
+    if (
+      subscriptionStatus === 'TRIALING' ||
+      subscriptionStatus === 'COMPLIMENTARY'
+    ) {
       if (dto.expiresAt) {
         expiresAt = new Date(dto.expiresAt);
       } else if (subscriptionStatus === 'TRIALING') {

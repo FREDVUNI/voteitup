@@ -119,7 +119,10 @@ export class AuthService {
         email: admin.email,
         role: admin.role,
       },
-      school: await serializeSchool(this.prisma, { ...school, plan: defaultPlan }),
+      school: await serializeSchool(this.prisma, {
+        ...school,
+        plan: defaultPlan,
+      }),
     };
   }
 

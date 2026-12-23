@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 import PageLoader from "../components/Spinner";
+import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 
 export default function DashboardLayout({
@@ -13,7 +14,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user, school } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -38,6 +39,17 @@ export default function DashboardLayout({
       />
       <div className="flex flex-col w-0 flex-1 overflow-hidden">
         <Topbar onOpenSidebar={() => setIsSidebarOpen(true)} />
+        {user?.role === "SCHOOL_ADMIN" && school?.isExpired && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 md:px-8 py-2.5">
+            <p className="text-sm text-amber-800">
+              Your trial has ended — you&apos;re back on the Free plan.{" "}
+              <Link href="/dashboard/support" className="font-semibold underline underline-offset-2 hover:text-amber-900">
+                Contact support
+              </Link>{" "}
+              to keep your previous plan&apos;s features.
+            </p>
+          </div>
+        )}
         <main className="flex-1 relative z-0 overflow-y-auto focus:outline-none">
           <div className="py-6">{children}</div>
         </main>
