@@ -73,7 +73,7 @@ export default function BlogPage() {
         )}
       </div>
 
-      <div className="card-surface rounded-xl overflow-hidden">
+      <div className="card-surface overflow-hidden">
         {visiblePosts !== null && visiblePosts.length > 0 && (
           <div className="px-5 py-3 border-b border-gray-200">
             <TableSearch
@@ -103,7 +103,7 @@ export default function BlogPage() {
         {filteredPosts.length > 0 && (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-indigo-50/50">
+              <thead className="bg-gray-50">
                 <tr>
                   <th
                     scope="col"

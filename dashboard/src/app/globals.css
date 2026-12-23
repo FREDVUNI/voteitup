@@ -12,38 +12,26 @@ body {
   background: var(--background);
 }
 
-/* Shared "elevated" card look: soft indigo-tinted shadow instead of a flat gray border. */
+/* Shared "elevated" card look: soft shadow instead of a flat gray border. Square corners, by preference. */
 .card-surface {
   background: #fff;
-  border: 1px solid rgba(79, 70, 229, 0.08);
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  border-radius: 0;
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
-    0 12px 28px -12px rgba(79, 70, 229, 0.16);
+    0 10px 24px -14px rgba(15, 23, 42, 0.18);
 }
 
 .bg-app-wash {
-  background-color: #f6f6fb;
+  background-color: #f7f7f8;
   background-image: radial-gradient(
-      ellipse 900px 500px at 8% -10%,
-      rgba(99, 102, 241, 0.1),
-      transparent 60%
-    ),
-    radial-gradient(
-      ellipse 800px 500px at 100% 0%,
-      rgba(168, 85, 247, 0.08),
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 1px 1px,
-      rgba(79, 70, 229, 0.08) 1px,
-      transparent 0
-    );
-  background-size:
-    auto,
-    auto,
-    22px 22px;
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-attachment: fixed, fixed, local;
+    circle at 1px 1px,
+    rgba(17, 24, 39, 0.06) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+  background-repeat: repeat;
+  background-attachment: local;
 }
 
 .btn-gradient {

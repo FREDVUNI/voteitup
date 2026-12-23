@@ -130,7 +130,7 @@ export default function VotersPage() {
         </Link>
       </div>
 
-      <div className="card-surface rounded-xl overflow-hidden">
+      <div className="card-surface overflow-hidden">
         <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
           <h2 className="text-sm font-semibold text-gray-900 shrink-0">Directory</h2>
           <span className="text-xs text-gray-500 tabular-nums shrink-0">
@@ -178,7 +178,7 @@ export default function VotersPage() {
           <>
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-indigo-50/50">
+                <thead className="bg-gray-50">
                   <tr>
                     <SortableTh
                       label="Name"

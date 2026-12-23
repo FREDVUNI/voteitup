@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Tag } from "lucide-react";
+import { Info, Tag } from "lucide-react";
 import { apiFetch, ApiError } from "../../../../../lib/api";
 import { Plan } from "../../../../../lib/types";
 import { useAuth } from "../../../../../context/AuthContext";
@@ -110,10 +110,11 @@ export default function EditPlanPage() {
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Edit Plan</h1>
       </div>
 
-      <div className="card-surface rounded-xl overflow-hidden">
+      <div className="space-y-6">
+      <div className="card-surface overflow-hidden">
         <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600">
-            <Tag className="h-4 w-4 text-white" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50">
+            <Tag className="h-4 w-4 text-indigo-600" />
           </span>
           <h2 className="text-sm font-semibold text-gray-900">Plan Details</h2>
         </div>
@@ -251,6 +252,20 @@ export default function EditPlanPage() {
         )}
 
         {error && !plan && <p className="text-sm text-red-600 px-6 py-4">{error}</p>}
+      </div>
+
+      <div className="bg-indigo-50 border border-indigo-100 p-6">
+        <div className="flex items-center gap-2 text-indigo-900">
+          <Info className="h-4 w-4" />
+          <h3 className="text-sm font-semibold">Managing plans</h3>
+        </div>
+        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+          <li>Changes here go live immediately on the public pricing page.</li>
+          <li>Sort order controls left-to-right position — lower numbers show first.</li>
+          <li>Mark one plan &ldquo;Popular&rdquo; to highlight it with a badge.</li>
+          <li>Features are shown as a checklist on the pricing card.</li>
+        </ul>
+      </div>
       </div>
     </div>
   );

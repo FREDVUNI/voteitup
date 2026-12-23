@@ -76,7 +76,7 @@ export default function Topbar({
             onClick={() => setIsOpen((o) => !o)}
             className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-2.5 hover:bg-gray-50 transition-colors"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white shadow-sm">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
               {initials(user.name)}
             </span>
             <span className="hidden sm:block text-sm font-medium text-gray-700">

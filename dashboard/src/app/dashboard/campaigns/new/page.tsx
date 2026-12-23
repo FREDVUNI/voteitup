@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Info } from "lucide-react";
 import { apiFetch, ApiError } from "../../../lib/api";
 import { Campaign, CampaignStatus } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
@@ -67,10 +68,11 @@ export default function NewCampaignPage() {
         </p>
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">New Campaign</h1>
       </div>
+      <div className="space-y-6">
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="card-surface rounded-xl p-6"
+        className="card-surface p-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           <div className="md:col-span-2 xl:col-span-3">
@@ -141,6 +143,20 @@ export default function NewCampaignPage() {
           </button>
         </div>
       </form>
+
+      <div className="bg-indigo-50 border border-indigo-100 p-6">
+        <div className="flex items-center gap-2 text-indigo-900">
+          <Info className="h-4 w-4" />
+          <h3 className="text-sm font-semibold">Creating a campaign</h3>
+        </div>
+        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+          <li>A campaign can hold multiple polls — group related elections together.</li>
+          <li>Voters can only cast votes while the status is Active.</li>
+          <li>Start and end dates are optional reminders — they don&apos;t automatically open or close voting.</li>
+          <li>You can add more polls any time after creating the campaign.</li>
+        </ul>
+      </div>
+      </div>
     </div>
   );
 }

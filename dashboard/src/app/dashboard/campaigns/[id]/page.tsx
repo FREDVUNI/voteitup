@@ -127,7 +127,7 @@ export default function CampaignDetailPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
-      <div className="card-surface rounded-xl p-6">
+      <div className="card-surface p-6">
         <div className="flex items-start justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
@@ -162,7 +162,7 @@ export default function CampaignDetailPage() {
 
       <div className={`grid grid-cols-1 gap-6 ${isAdmin ? "lg:grid-cols-3" : ""}`}>
         <div
-          className={`card-surface rounded-xl p-6 ${
+          className={`card-surface p-6 ${
             isAdmin ? "lg:col-span-2" : ""
           }`}
         >
@@ -188,7 +188,7 @@ export default function CampaignDetailPage() {
         </div>
 
         {isAdmin && (
-          <div className="card-surface rounded-xl p-6 h-fit">
+          <div className="card-surface p-6 h-fit">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
               Add a Poll
             </h2>
@@ -244,7 +244,7 @@ export default function CampaignDetailPage() {
       </div>
 
       {participation && (
-        <div className="card-surface rounded-xl p-6">
+        <div className="card-surface p-6">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
             Voter Overlap
           </h2>

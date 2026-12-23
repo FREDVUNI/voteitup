@@ -71,7 +71,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         }`}
       />
       <div
-        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 max-w-[85%] flex-col bg-gradient-to-b from-[#1a1530] via-[#161229] to-[#0f0c1f] p-4 text-white shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-screen w-72 max-w-[85%] flex-col bg-gray-900 p-4 text-white shadow-2xl transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

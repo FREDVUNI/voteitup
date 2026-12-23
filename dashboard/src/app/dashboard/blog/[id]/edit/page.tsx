@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { Info } from "lucide-react";
 import { apiFetch, ApiError } from "../../../../lib/api";
 import { BlogPost } from "../../../../lib/types";
 import { useAuth } from "../../../../context/AuthContext";
@@ -98,10 +99,11 @@ export default function EditBlogPostPage() {
         </p>
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Edit Post</h1>
       </div>
+      <div className="space-y-6">
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="card-surface rounded-xl p-6"
+        className="card-surface p-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div>
@@ -163,6 +165,20 @@ export default function EditBlogPostPage() {
           </button>
         </div>
       </form>
+
+      <div className="bg-indigo-50 border border-indigo-100 p-6">
+        <div className="flex items-center gap-2 text-indigo-900">
+          <Info className="h-4 w-4" />
+          <h3 className="text-sm font-semibold">Editing a post</h3>
+        </div>
+        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+          <li>Unchecking Published hides the post from voters right away.</li>
+          <li>Deleting a post can&apos;t be undone.</li>
+          <li>The excerpt is optional — it&apos;s what shows in the posts list.</li>
+          <li>Keep titles short and clear — they show as-is on the public blog.</li>
+        </ul>
+      </div>
+      </div>
     </div>
   );
 }

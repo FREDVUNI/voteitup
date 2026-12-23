@@ -105,7 +105,7 @@ export default function CampaignsPage() {
         )}
       </div>
 
-      <div className="card-surface rounded-xl overflow-hidden">
+      <div className="card-surface overflow-hidden">
         {campaigns !== null && campaigns.length > 0 && (
           <div className="px-5 py-3 border-b border-gray-200">
             <TableSearch
@@ -148,7 +148,7 @@ export default function CampaignsPage() {
         {visible.length > 0 && (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-indigo-50/50">
+              <thead className="bg-gray-50">
                 <tr>
                   <SortableTh
                     label="Campaign"

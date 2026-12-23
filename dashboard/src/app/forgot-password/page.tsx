@@ -53,7 +53,7 @@ export default function ForgotPasswordPage() {
           />
           <span className="text-2xl font-bold">VoteItUp</span>
         </Link>
-        <div className="card-surface rounded-2xl p-8">
+        <div className="card-surface p-8">
           <h1 className="text-2xl font-bold text-gray-900">
             Forgot your password?
           </h1>

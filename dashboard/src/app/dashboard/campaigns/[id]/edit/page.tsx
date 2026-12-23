@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { Info } from "lucide-react";
 import { apiFetch, ApiError } from "../../../../lib/api";
 import { Campaign, CampaignStatus } from "../../../../lib/types";
 import { useAuth } from "../../../../context/AuthContext";
@@ -93,10 +94,11 @@ export default function EditCampaignPage() {
         </p>
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Edit Campaign</h1>
       </div>
+      <div className="space-y-6">
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="card-surface rounded-xl p-6"
+        className="card-surface p-6"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           <div className="md:col-span-2 xl:col-span-3">
@@ -174,6 +176,20 @@ export default function EditCampaignPage() {
           </button>
         </div>
       </form>
+
+      <div className="bg-indigo-50 border border-indigo-100 p-6">
+        <div className="flex items-center gap-2 text-indigo-900">
+          <Info className="h-4 w-4" />
+          <h3 className="text-sm font-semibold">Editing a campaign</h3>
+        </div>
+        <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+          <li>Switching status to Active opens voting right away for this campaign&apos;s polls.</li>
+          <li>Switching to Closed stops new votes but keeps existing results visible.</li>
+          <li>Changing the title or description doesn&apos;t affect existing polls or votes.</li>
+          <li>Start and end dates are optional reminders only.</li>
+        </ul>
+      </div>
+      </div>
     </div>
   );
 }

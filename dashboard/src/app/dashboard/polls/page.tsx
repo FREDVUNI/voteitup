@@ -68,7 +68,7 @@ export default function PollsPage() {
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">All Polls</h1>
       </div>
 
-      <div className="card-surface rounded-xl overflow-hidden">
+      <div className="card-surface overflow-hidden">
         {polls !== null && polls.length > 0 && (
           <div className="px-5 py-3 border-b border-gray-200">
             <TableSearch
@@ -98,7 +98,7 @@ export default function PollsPage() {
         {visible.length > 0 && (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-indigo-50/50">
+              <thead className="bg-gray-50">
                 <tr>
                   <SortableTh
                     label="Question"

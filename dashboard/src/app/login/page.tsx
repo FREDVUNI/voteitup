@@ -59,7 +59,7 @@ export default function LoginPage() {
           />
           <span className="text-2xl font-bold">VoteItUp</span>
         </Link>
-        <div className="card-surface rounded-2xl p-8">
+        <div className="card-surface p-8">
         <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
         <p className="mt-1 text-sm text-gray-500">
           Log in to manage your school&apos;s campaigns and polls.

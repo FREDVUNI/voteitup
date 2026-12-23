@@ -76,10 +76,10 @@ export default function NewVoterPage() {
       </div>
 
       <div className="space-y-6">
-        <div className="card-surface rounded-xl overflow-hidden">
+        <div className="card-surface overflow-hidden">
           <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600">
-              <UserPlus className="h-4 w-4 text-white" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50">
+              <UserPlus className="h-4 w-4 text-indigo-600" />
             </span>
             <h2 className="text-sm font-semibold text-gray-900">Voter Details</h2>
           </div>
@@ -146,7 +146,7 @@ export default function NewVoterPage() {
           </form>
         </div>
 
-        <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-6">
+        <div className="bg-indigo-50 border border-indigo-100 p-6">
           <div className="flex items-center gap-2 text-indigo-900">
             <Info className="h-4 w-4" />
             <h3 className="text-sm font-semibold">Adding voters</h3>

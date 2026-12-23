@@ -79,7 +79,7 @@ export default function PricingAdminPage() {
         </Link>
       </div>
 
-      <div className="card-surface rounded-xl overflow-hidden">
+      <div className="card-surface overflow-hidden">
         {error && <p className="text-red-600 px-5 py-4">{error}</p>}
 
         {!error && plans === null && <PageLoader label="Loading plans..." />}
@@ -100,7 +100,7 @@ export default function PricingAdminPage() {
         {plans !== null && plans.length > 0 && (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-indigo-50/50">
+              <thead className="bg-gray-50">
                 <tr>
                   <th scope="col" className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                     Plan

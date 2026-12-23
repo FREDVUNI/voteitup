@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { KeyRound, Mail, School, ShieldCheck } from "lucide-react";
+import { Info, KeyRound, Mail, School, ShieldCheck } from "lucide-react";
 import { apiFetch, ApiError } from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -82,9 +82,9 @@ export default function SettingsPage() {
       </div>
 
       <div className="space-y-6">
-        <div className="card-surface rounded-xl overflow-hidden">
+        <div className="card-surface overflow-hidden">
           <div className="flex items-center gap-4 border-b border-gray-100 px-6 py-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-semibold text-white">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
               {user ? initials(user.name) : ""}
             </span>
             <div className="min-w-0">
@@ -125,10 +125,10 @@ export default function SettingsPage() {
           </dl>
         </div>
 
-        <div className="card-surface rounded-xl overflow-hidden">
+        <div className="card-surface overflow-hidden">
           <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-4">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600">
-              <KeyRound className="h-4 w-4 text-white" />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50">
+              <KeyRound className="h-4 w-4 text-indigo-600" />
             </span>
             <div>
               <h2 className="text-sm font-semibold text-gray-900">Change Password</h2>
@@ -183,6 +183,18 @@ export default function SettingsPage() {
               {isSavingPassword ? "Saving..." : "Update Password"}
             </button>
           </form>
+        </div>
+
+        <div className="bg-indigo-50 border border-indigo-100 p-6">
+          <div className="flex items-center gap-2 text-indigo-900">
+            <Info className="h-4 w-4" />
+            <h3 className="text-sm font-semibold">Changing your password</h3>
+          </div>
+          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-indigo-900/80 list-disc list-inside">
+            <li>Choose a password you don&apos;t use anywhere else.</li>
+            <li>You&apos;ll stay signed in on this device after changing it.</li>
+            <li>Forgot your current password? Log out and use &ldquo;Forgot password?&rdquo; on the login screen instead.</li>
+          </ul>
         </div>
       </div>
     </div>
