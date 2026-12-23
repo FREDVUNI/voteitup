@@ -1,12 +1,13 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import { apiFetch, ApiError } from "../../../lib/api";
 import { Plan, PlatformSchool, SubscriptionStatus } from "../../../lib/types";
 import PageLoader from "../../../components/Spinner";
+import TableSearch from "../../../components/TableSearch";
 
 const statusLabels: Record<SubscriptionStatus, string> = {
   ACTIVE: "Active",
@@ -72,6 +73,7 @@ export default function SuperAdminSchoolsPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
 
   const [showNewForm, setShowNewForm] = useState(false);
   const [schoolName, setSchoolName] = useState("");
@@ -260,6 +262,15 @@ export default function SuperAdminSchoolsPage() {
     }
   }
 
+  const filteredSchools = useMemo(() => {
+    if (!schools) return [];
+    const q = query.trim().toLowerCase();
+    if (!q) return schools;
+    return schools.filter(
+      (s) => s.name.toLowerCase().includes(q) || s.slug.toLowerCase().includes(q),
+    );
+  }, [schools, query]);
+
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
       <div className="flex items-center justify-between gap-4">
@@ -284,9 +295,15 @@ export default function SuperAdminSchoolsPage() {
         <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
           <h2 className="text-sm font-semibold text-gray-900 shrink-0">Directory</h2>
           <span className="text-xs text-gray-500 tabular-nums shrink-0">
-            {schools?.length ?? 0} total
+            {filteredSchools.length} total
           </span>
         </div>
+
+        {schools !== null && schools.length > 0 && (
+          <div className="px-5 py-3 border-b border-gray-200">
+            <TableSearch value={query} onChange={setQuery} placeholder="Search schools..." />
+          </div>
+        )}
 
         {error && <p className="text-sm text-red-600 px-5 py-4">{error}</p>}
 
@@ -296,7 +313,13 @@ export default function SuperAdminSchoolsPage() {
           <p className="text-sm text-gray-500 px-5 py-6">No schools yet.</p>
         )}
 
-        {schools !== null && schools.length > 0 && plans !== null && (
+        {schools !== null && schools.length > 0 && filteredSchools.length === 0 && (
+          <p className="text-sm text-gray-500 px-5 py-6">
+            Nothing matches &ldquo;{query}&rdquo;.
+          </p>
+        )}
+
+        {schools !== null && filteredSchools.length > 0 && plans !== null && (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -325,7 +348,7 @@ export default function SuperAdminSchoolsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {schools.map((school) => (
+                {filteredSchools.map((school) => (
                   <tr key={school.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3">
                       <p className="text-sm font-medium text-gray-900">{school.name}</p>

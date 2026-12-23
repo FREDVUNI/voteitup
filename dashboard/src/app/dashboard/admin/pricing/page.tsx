@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pencil, Star, Trash2 } from "lucide-react";
@@ -9,6 +9,7 @@ import { Plan } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import PageLoader from "../../../components/Spinner";
+import TableSearch from "../../../components/TableSearch";
 
 function formatPrice(cents: number, interval: string) {
   const amount = (cents / 100).toLocaleString(undefined, {
@@ -26,6 +27,7 @@ export default function PricingAdminPage() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     if (!isLoading && user?.role !== "SUPER_ADMIN") {
@@ -59,6 +61,17 @@ export default function PricingAdminPage() {
     }
   }
 
+  const filteredPlans = useMemo(() => {
+    if (!plans) return [];
+    const q = query.trim().toLowerCase();
+    if (!q) return plans;
+    return plans.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        (p.description?.toLowerCase().includes(q) ?? false),
+    );
+  }, [plans, query]);
+
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
       <div className="flex items-center justify-between">
@@ -80,6 +93,12 @@ export default function PricingAdminPage() {
       </div>
 
       <div className="card-surface overflow-hidden">
+        {plans !== null && plans.length > 0 && (
+          <div className="px-5 py-4 border-b border-gray-200">
+            <TableSearch value={query} onChange={setQuery} placeholder="Search plans..." />
+          </div>
+        )}
+
         {error && <p className="text-red-600 px-5 py-4">{error}</p>}
 
         {!error && plans === null && <PageLoader label="Loading plans..." />}
@@ -97,7 +116,13 @@ export default function PricingAdminPage() {
           </p>
         )}
 
-        {plans !== null && plans.length > 0 && (
+        {plans !== null && plans.length > 0 && filteredPlans.length === 0 && (
+          <p className="text-gray-500 px-5 py-6">
+            Nothing matches &ldquo;{query}&rdquo;.
+          </p>
+        )}
+
+        {filteredPlans.length > 0 && (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -120,7 +145,7 @@ export default function PricingAdminPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {plans.map((plan) => (
+                {filteredPlans.map((plan) => (
                   <tr key={plan.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-2">

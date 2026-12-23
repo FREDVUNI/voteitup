@@ -9,6 +9,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import PageLoader from "../../../components/Spinner";
 import Pagination from "../../../components/Pagination";
+import TableSearch from "../../../components/TableSearch";
 
 type Filter = "ALL" | "UNREAD";
 const PAGE_SIZE = 10;
@@ -21,6 +22,7 @@ export default function ContactMessagesPage() {
   const [messages, setMessages] = useState<ContactMessage[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
+  const [query, setQuery] = useState("");
   const [markingId, setMarkingId] = useState<number | null>(null);
   const [page, setPage] = useState(1);
 
@@ -45,8 +47,17 @@ export default function ContactMessagesPage() {
 
   const filtered = useMemo(() => {
     if (!messages) return [];
-    return filter === "UNREAD" ? messages.filter((m) => !m.readAt) : messages;
-  }, [messages, filter]);
+    const byStatus =
+      filter === "UNREAD" ? messages.filter((m) => !m.readAt) : messages;
+    const q = query.trim().toLowerCase();
+    if (!q) return byStatus;
+    return byStatus.filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        m.email.toLowerCase().includes(q) ||
+        m.message.toLowerCase().includes(q),
+    );
+  }, [messages, filter, query]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
 
@@ -61,6 +72,11 @@ export default function ContactMessagesPage() {
 
   function handleFilterChange(f: Filter) {
     setFilter(f);
+    setPage(1);
+  }
+
+  function handleQueryChange(q: string) {
+    setQuery(q);
     setPage(1);
   }
 
@@ -112,20 +128,28 @@ export default function ContactMessagesPage() {
         </div>
 
         {messages !== null && messages.length > 0 && (
-          <div className="px-5 py-3 border-b border-gray-200 flex gap-1.5">
-            {(["ALL", "UNREAD"] as Filter[]).map((f) => (
-              <button
-                key={f}
-                onClick={() => handleFilterChange(f)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                  filter === f
-                    ? "bg-gray-900 text-white"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                {f === "ALL" ? "All" : `Unread (${unreadCount})`}
-              </button>
-            ))}
+          <div className="px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+            <div className="flex gap-1.5">
+              {(["ALL", "UNREAD"] as Filter[]).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => handleFilterChange(f)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    filter === f
+                      ? "bg-gray-900 text-white"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  {f === "ALL" ? "All" : `Unread (${unreadCount})`}
+                </button>
+              ))}
+            </div>
+            <TableSearch
+              value={query}
+              onChange={handleQueryChange}
+              placeholder="Search messages..."
+              className="w-full sm:w-64 sm:ml-auto"
+            />
           </div>
         )}
 
@@ -143,7 +167,9 @@ export default function ContactMessagesPage() {
 
         {messages !== null && messages.length > 0 && filtered.length === 0 && (
           <p className="text-sm text-gray-500 px-5 py-6">
-            Nothing matches this filter.
+            {query.trim()
+              ? `Nothing matches "${query.trim()}".`
+              : "Nothing matches this filter."}
           </p>
         )}
 
