@@ -35,6 +35,9 @@ model School {
   slug               String             @unique
   joinCode           String             @unique
   subscriptionStatus SubscriptionStatus @default(ACTIVE)
+  expiresAt              DateTime?
+  trialReminderSentAt    DateTime?
+  trialExpiredNotifiedAt DateTime?
   createdAt          DateTime           @default(now())
 
   planId Int

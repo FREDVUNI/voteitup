@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { generateJoinCode } from '../common/utils/join-code';
 import { serializeSchool } from '../common/utils/serialize-school';
+import { resolveEffectivePlan } from '../common/utils/effective-plan';
 import { RegisterSchoolDto } from './dto/register-school.dto';
 import { RegisterVoterDto } from './dto/register-voter.dto';
 import { LoginDto } from './dto/login.dto';
@@ -118,7 +119,7 @@ export class AuthService {
         email: admin.email,
         role: admin.role,
       },
-      school: serializeSchool({ ...school, plan: defaultPlan }),
+      school: await serializeSchool(this.prisma, { ...school, plan: defaultPlan }),
     };
   }
 
@@ -138,13 +139,14 @@ export class AuthService {
       throw new ConflictException('An account with this email already exists');
     }
 
-    if (school.plan.maxVoters !== null) {
+    const effectivePlan = await resolveEffectivePlan(this.prisma, school);
+    if (effectivePlan.maxVoters !== null) {
       const voterCount = await this.prisma.user.count({
         where: { schoolId: school.id, role: 'VOTER' },
       });
-      if (voterCount >= school.plan.maxVoters) {
+      if (voterCount >= effectivePlan.maxVoters) {
         throw new BadRequestException(
-          `This school's plan allows up to ${school.plan.maxVoters} voters. Contact your school admin.`,
+          `This school's plan allows up to ${effectivePlan.maxVoters} voters. Contact your school admin.`,
         );
       }
     }
@@ -207,7 +209,7 @@ export class AuthService {
         email: user.email,
         role: user.role,
       },
-      school: serializeSchool(user.school),
+      school: await serializeSchool(this.prisma, user.school),
     };
   }
 
@@ -278,7 +280,7 @@ export class AuthService {
         email: user.email,
         role: user.role,
       },
-      school: serializeSchool(user.school),
+      school: await serializeSchool(this.prisma, user.school),
     };
   }
 

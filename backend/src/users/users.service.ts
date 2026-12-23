@@ -8,6 +8,7 @@ import {
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/types/auth-user';
+import { resolveEffectivePlan } from '../common/utils/effective-plan';
 import { CreateVoterDto } from './dto/create-voter.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { AdminResetPasswordDto } from './dto/admin-reset-password.dto';
@@ -65,13 +66,14 @@ export class UsersService {
       where: { id: authUser.schoolId! },
       include: { plan: true },
     });
-    if (school.plan.maxVoters !== null) {
+    const effectivePlan = await resolveEffectivePlan(this.prisma, school);
+    if (effectivePlan.maxVoters !== null) {
       const voterCount = await this.prisma.user.count({
         where: { schoolId: authUser.schoolId!, role: 'VOTER' },
       });
-      if (voterCount >= school.plan.maxVoters) {
+      if (voterCount >= effectivePlan.maxVoters) {
         throw new BadRequestException(
-          `Your plan allows up to ${school.plan.maxVoters} voters. Contact support to upgrade.`,
+          `Your plan allows up to ${effectivePlan.maxVoters} voters. Contact support to upgrade.`,
         );
       }
     }
