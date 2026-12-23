@@ -34,7 +34,6 @@ export class AnalyticsService {
           _count: { select: { users: true, campaigns: true, posts: true } },
         },
         orderBy: { users: { _count: 'desc' } },
-        take: 5,
       }),
       this.prisma.user.findMany({
         where: { createdAt: { gte: this.windowStart() } },

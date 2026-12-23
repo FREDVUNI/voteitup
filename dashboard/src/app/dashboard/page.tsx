@@ -20,11 +20,15 @@ import StatusBadge from "../components/StatusBadge";
 import BarChart from "../components/BarChart";
 import LineChart from "../components/LineChart";
 import PieChart from "../components/PieChart";
+import Pagination from "../components/Pagination";
 import { DotsLoader } from "../components/Spinner";
+
+const TOP_SCHOOLS_PAGE_SIZE = 10;
 
 function SuperAdminOverview() {
   const [stats, setStats] = useState<PlatformStats | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [topSchoolsPage, setTopSchoolsPage] = useState(1);
 
   function load() {
     setError(null);
@@ -56,10 +60,17 @@ function SuperAdminOverview() {
     value: d.count,
   }));
 
-  const topSchoolsSeries = (stats?.topSchools ?? []).map((s) => ({
+  const topSchoolsSeries = (stats?.topSchools ?? []).slice(0, 5).map((s) => ({
     label: s.name,
     value: s.users,
   }));
+
+  const allSchools = stats?.topSchools ?? [];
+  const topSchoolsTotalPages = Math.max(1, Math.ceil(allSchools.length / TOP_SCHOOLS_PAGE_SIZE));
+  const visibleSchools = allSchools.slice(
+    (topSchoolsPage - 1) * TOP_SCHOOLS_PAGE_SIZE,
+    topSchoolsPage * TOP_SCHOOLS_PAGE_SIZE,
+  );
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8">
@@ -171,10 +182,13 @@ function SuperAdminOverview() {
         )}
       </div>
 
-      {stats && stats.topSchools.length > 0 && (
+      {stats && allSchools.length > 0 && (
         <div className="card-surface overflow-hidden">
-          <div className="px-5 py-4 border-b border-gray-200">
-            <h2 className="text-sm font-semibold text-gray-900">Top Schools</h2>
+          <div className="px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
+            <h2 className="text-sm font-semibold text-gray-900">All Schools</h2>
+            <span className="text-xs text-gray-500 tabular-nums shrink-0">
+              {allSchools.length} total
+            </span>
           </div>
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
@@ -194,7 +208,7 @@ function SuperAdminOverview() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {stats.topSchools.map((s) => (
+              {visibleSchools.map((s) => (
                 <tr key={s.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-5 py-3 text-sm font-medium text-gray-900">{s.name}</td>
                   <td className="px-5 py-3 text-right text-sm text-gray-500 tabular-nums">{s.users}</td>
@@ -204,6 +218,7 @@ function SuperAdminOverview() {
               ))}
             </tbody>
           </table>
+          <Pagination page={topSchoolsPage} totalPages={topSchoolsTotalPages} onChange={setTopSchoolsPage} />
         </div>
       )}
     </div>
