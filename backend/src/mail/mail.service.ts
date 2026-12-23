@@ -107,4 +107,46 @@ export class MailService {
       replyTo: message.email,
     });
   }
+
+  async sendSupportMessageNotification(
+    to: string,
+    schoolName: string,
+    body: string | null,
+  ) {
+    const subject = `New support message from ${schoolName}`;
+    const text = `${schoolName} sent a message in the VoteItUp support inbox.\n\n${body ?? '(no text — see attachment)'}`;
+
+    if (!this.transporter) {
+      // No SMTP configured: this is expected in local development. Log the
+      // message so the flow is still testable end to end without real email.
+      this.logger.warn(
+        `SMTP is not configured — support notification not sent. Message from ${schoolName} to ${to}: ${body ?? '(no text — see attachment)'}`,
+      );
+      return;
+    }
+
+    const from =
+      this.config.get<string>('SMTP_FROM') ??
+      'VoteItUp <no-reply@voteitup.app>';
+    await this.transporter.sendMail({ from, to, subject, text });
+  }
+
+  async sendSupportReplyNotification(to: string, body: string | null) {
+    const subject = 'Reply from VoteItUp support';
+    const text = `VoteItUp support replied to your conversation.\n\n${body ?? '(no text — see attachment)'}`;
+
+    if (!this.transporter) {
+      // No SMTP configured: this is expected in local development. Log the
+      // message so the flow is still testable end to end without real email.
+      this.logger.warn(
+        `SMTP is not configured — support reply notification not sent. Reply to ${to}: ${body ?? '(no text — see attachment)'}`,
+      );
+      return;
+    }
+
+    const from =
+      this.config.get<string>('SMTP_FROM') ??
+      'VoteItUp <no-reply@voteitup.app>';
+    await this.transporter.sendMail({ from, to, subject, text });
+  }
 }

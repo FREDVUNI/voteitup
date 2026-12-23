@@ -11,11 +11,13 @@ import MentionDropdown from "./MentionDropdown";
 interface MessageComposerProps {
   onSend: (payload: { body?: string; attachmentUrl?: string }) => Promise<unknown>;
   placeholder?: string;
+  uploadUrl?: string;
 }
 
 export default function MessageComposer({
   onSend,
   placeholder = "Type a message...",
+  uploadUrl = "/messages/attachments",
 }: MessageComposerProps) {
   const [body, setBody] = useState("");
   const [attachmentUrl, setAttachmentUrl] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export default function MessageComposer({
     setError(null);
     setIsUploading(true);
     try {
-      const { url } = await apiUpload<{ url: string }>("/messages/attachments", file);
+      const { url } = await apiUpload<{ url: string }>(uploadUrl, file);
       setAttachmentUrl(url);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't upload that image");

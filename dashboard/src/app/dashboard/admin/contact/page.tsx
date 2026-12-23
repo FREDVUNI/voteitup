@@ -8,8 +8,10 @@ import { ContactMessage } from "../../../lib/types";
 import { useAuth } from "../../../context/AuthContext";
 import { useToast } from "../../../context/ToastContext";
 import PageLoader from "../../../components/Spinner";
+import Pagination from "../../../components/Pagination";
 
 type Filter = "ALL" | "UNREAD";
+const PAGE_SIZE = 10;
 
 export default function ContactMessagesPage() {
   const router = useRouter();
@@ -20,6 +22,7 @@ export default function ContactMessagesPage() {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("ALL");
   const [markingId, setMarkingId] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
 
   useEffect(() => {
     if (!isLoading && user?.role !== "SUPER_ADMIN") {
@@ -40,10 +43,26 @@ export default function ContactMessagesPage() {
     [messages],
   );
 
-  const visible = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!messages) return [];
     return filter === "UNREAD" ? messages.filter((m) => !m.readAt) : messages;
   }, [messages, filter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+
+  const visible = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, page]);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  function handleFilterChange(f: Filter) {
+    setFilter(f);
+    setPage(1);
+  }
 
   async function handleMarkRead(message: ContactMessage) {
     if (message.readAt) return;
@@ -97,7 +116,7 @@ export default function ContactMessagesPage() {
             {(["ALL", "UNREAD"] as Filter[]).map((f) => (
               <button
                 key={f}
-                onClick={() => setFilter(f)}
+                onClick={() => handleFilterChange(f)}
                 className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                   filter === f
                     ? "bg-gray-900 text-white"
@@ -122,7 +141,7 @@ export default function ContactMessagesPage() {
           </p>
         )}
 
-        {messages !== null && messages.length > 0 && visible.length === 0 && (
+        {messages !== null && messages.length > 0 && filtered.length === 0 && (
           <p className="text-sm text-gray-500 px-5 py-6">
             Nothing matches this filter.
           </p>
@@ -192,6 +211,8 @@ export default function ContactMessagesPage() {
             ))}
           </ul>
         )}
+
+        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
     </div>
   );

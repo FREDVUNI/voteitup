@@ -14,6 +14,7 @@ import { MessagesModule } from './messages/messages.module';
 import { SchoolsModule } from './schools/schools.module';
 import { SuperAdminModule } from './super-admin/super-admin.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { SupportModule } from './support/support.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
     SchoolsModule,
     SuperAdminModule,
     AnalyticsModule,
+    SupportModule,
   ],
   controllers: [AppController],
 })

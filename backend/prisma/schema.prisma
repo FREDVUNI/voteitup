@@ -45,6 +45,7 @@ model School {
   posts         BlogPost[]
   conversations Conversation[]
   directConversations DirectConversation[]
+  supportConversation SupportConversation?
 }
 
 model User {
@@ -71,6 +72,7 @@ model User {
   directConversationsAsA DirectConversation[] @relation("DirectConversationUserA")
   directConversationsAsB DirectConversation[] @relation("DirectConversationUserB")
   sentDirectMessages     DirectMessage[]      @relation("DirectMessageSender")
+  sentSupportMessages    SupportMessage[]     @relation("SupportMessageSender")
 }
 
 model PasswordResetToken {
@@ -267,6 +269,31 @@ model DirectMessage {
 
   senderId Int
   sender   User @relation("DirectMessageSender", fields: [senderId], references: [id])
+}
+
+model SupportConversation {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  schoolId Int    @unique
+  school   School @relation(fields: [schoolId], references: [id])
+
+  messages SupportMessage[]
+}
+
+model SupportMessage {
+  id            Int       @id @default(autoincrement())
+  body          String?
+  attachmentUrl String?
+  createdAt     DateTime  @default(now())
+  readAt        DateTime?
+
+  conversationId Int
+  conversation   SupportConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  senderId Int
+  sender   User @relation("SupportMessageSender", fields: [senderId], references: [id])
 }
 
 model Plan {

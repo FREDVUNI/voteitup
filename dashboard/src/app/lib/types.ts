@@ -182,6 +182,14 @@ export interface ConversationSummary {
   unreadCount: number;
 }
 
+export interface SupportConversationSummary {
+  id: number;
+  school: { id: number; name: string; slug: string };
+  updatedAt: string;
+  lastMessage: Message | null;
+  unreadCount: number;
+}
+
 export interface DirectoryPeer {
   id: number;
   name: string;
