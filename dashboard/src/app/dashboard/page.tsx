@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   FileText,
   Users,
@@ -11,14 +10,191 @@ import {
   BarChart3,
   GraduationCap,
   Settings,
+  School,
+  Vote,
 } from "lucide-react";
 import { apiFetch } from "../lib/api";
-import { BlogPost, Campaign, Poll, Voter } from "../lib/types";
+import { BlogPost, Campaign, Poll, PlatformStats, Voter } from "../lib/types";
 import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/StatusBadge";
 import BarChart from "../components/BarChart";
 import LineChart from "../components/LineChart";
+import CategoryBreakdown from "../components/CategoryBreakdown";
 import PageLoader, { DotsLoader } from "../components/Spinner";
+
+function SuperAdminOverview() {
+  const [stats, setStats] = useState<PlatformStats | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function load() {
+    setError(null);
+    apiFetch<PlatformStats>("/admin/analytics")
+      .then(setStats)
+      .catch(() => setError("Could not load platform analytics."));
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const isLoading = stats === null && !error;
+
+  const tiles = [
+    { name: "Schools", stat: stats?.totalSchools, icon: School, href: "/dashboard/admin/users" },
+    { name: "Users", stat: stats?.totalUsers, icon: Users, href: "/dashboard/admin/users" },
+    { name: "Campaigns", stat: stats?.totalCampaigns, icon: BarChart3, href: "/dashboard/admin/users" },
+    { name: "Votes Cast", stat: stats?.totalVotes, icon: Vote, href: "/dashboard/admin/users" },
+  ];
+
+  const signupSeries = (stats?.signupsByDay ?? []).map((d) => ({
+    label: new Date(d.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+    value: d.count,
+  }));
+
+  const topSchoolsSeries = (stats?.topSchools ?? []).map((s) => ({
+    label: s.name,
+    value: s.users,
+  }));
+
+  return (
+    <div className="w-full px-4 sm:px-6 md:px-8">
+      <div className="mb-6">
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1">
+          Overview
+        </p>
+        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+          Platform Overview
+        </h1>
+      </div>
+
+      {error && (
+        <div className="mb-4 flex items-center gap-3 rounded-md bg-red-50 border border-red-100 px-4 py-3">
+          <p className="text-red-600 text-sm">{error}</p>
+          <button
+            onClick={load}
+            className="text-sm font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
+          >
+            Try again
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+        {tiles.map((item) => (
+          <Link
+            key={item.name}
+            href={item.href}
+            className="card-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50">
+                <item.icon className="h-5 w-5 text-indigo-600" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500 truncate">
+                  {item.name}
+                </p>
+                <p className="text-2xl font-bold text-gray-900 tabular-nums">
+                  {isLoading ? "…" : item.stat}
+                </p>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div className="card-surface p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+            Users by Role
+          </h2>
+          {isLoading ? (
+            <div className="flex justify-center py-6"><DotsLoader /></div>
+          ) : (
+            <CategoryBreakdown
+              items={[
+                { label: "Voters", value: stats!.usersByRole.VOTER, colorClass: "bg-gray-400" },
+                { label: "School Admins", value: stats!.usersByRole.SCHOOL_ADMIN, colorClass: "bg-indigo-500" },
+                { label: "Super Admins", value: stats!.usersByRole.SUPER_ADMIN, colorClass: "bg-amber-500" },
+              ]}
+            />
+          )}
+        </div>
+        <div className="card-surface p-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+            Campaigns by Status
+          </h2>
+          {isLoading ? (
+            <div className="flex justify-center py-6"><DotsLoader /></div>
+          ) : (
+            <CategoryBreakdown
+              items={[
+                { label: "Draft", value: stats!.campaignsByStatus.DRAFT, colorClass: "bg-gray-400" },
+                { label: "Active", value: stats!.campaignsByStatus.ACTIVE, colorClass: "bg-green-500" },
+                { label: "Closed", value: stats!.campaignsByStatus.CLOSED, colorClass: "bg-red-500" },
+              ]}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        {topSchoolsSeries.length > 0 && (
+          <div className="card-surface p-6">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+              Top Schools by Users
+            </h2>
+            <BarChart data={topSchoolsSeries} />
+          </div>
+        )}
+        {signupSeries.length > 0 && (
+          <div className="card-surface p-6">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 mb-4">
+              Platform Signups (last 14 days)
+            </h2>
+            <LineChart data={signupSeries} />
+          </div>
+        )}
+      </div>
+
+      {stats && stats.topSchools.length > 0 && (
+        <div className="card-surface overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-200">
+            <h2 className="text-sm font-semibold text-gray-900">Top Schools</h2>
+          </div>
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th scope="col" className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  School
+                </th>
+                <th scope="col" className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Users
+                </th>
+                <th scope="col" className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Campaigns
+                </th>
+                <th scope="col" className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+                  Blog Posts
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {stats.topSchools.map((s) => (
+                <tr key={s.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-5 py-3 text-sm font-medium text-gray-900">{s.name}</td>
+                  <td className="px-5 py-3 text-right text-sm text-gray-500 tabular-nums">{s.users}</td>
+                  <td className="px-5 py-3 text-right text-sm text-gray-500 tabular-nums">{s.campaigns}</td>
+                  <td className="px-5 py-3 text-right text-sm text-gray-500 tabular-nums">{s.posts}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function timeAgo(dateString: string): string {
   const diffMs = Date.now() - new Date(dateString).getTime();
@@ -33,7 +209,6 @@ function timeAgo(dateString: string): string {
 
 export default function DashboardOverview() {
   const { user } = useAuth();
-  const router = useRouter();
   const isAdmin = user?.role === "SCHOOL_ADMIN";
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
 
@@ -42,12 +217,6 @@ export default function DashboardOverview() {
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
   const [polls, setPolls] = useState<Poll[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isSuperAdmin) {
-      router.replace("/dashboard/admin/pricing");
-    }
-  }, [isSuperAdmin, router]);
 
   function loadDashboardData() {
     setError(null);
@@ -74,7 +243,7 @@ export default function DashboardOverview() {
   }, [isAdmin, isSuperAdmin]);
 
   if (isSuperAdmin) {
-    return <PageLoader label="Redirecting..." />;
+    return <SuperAdminOverview />;
   }
 
   const isLoading = campaigns === null || voters === null || posts === null;

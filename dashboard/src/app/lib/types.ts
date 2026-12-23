@@ -101,7 +101,8 @@ export interface MessageSender {
 
 export interface Message {
   id: number;
-  body: string;
+  body: string | null;
+  attachmentUrl: string | null;
   createdAt: string;
   readAt: string | null;
   conversationId: number;
@@ -145,4 +146,23 @@ export interface PlatformUser {
   role: Role;
   createdAt: string;
   school: { id: number; name: string; slug: string } | null;
+}
+
+export interface PlatformStats {
+  totalSchools: number;
+  totalUsers: number;
+  usersByRole: Record<Role, number>;
+  totalCampaigns: number;
+  campaignsByStatus: Record<CampaignStatus, number>;
+  totalPolls: number;
+  totalVotes: number;
+  blogPosts: { published: number; draft: number };
+  signupsByDay: { date: string; count: number }[];
+  topSchools: {
+    id: number;
+    name: string;
+    users: number;
+    campaigns: number;
+    posts: number;
+  }[];
 }

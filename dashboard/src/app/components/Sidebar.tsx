@@ -39,6 +39,7 @@ const voterNavItem = {
 };
 
 const superAdminNavItems = [
+  { href: "/dashboard", label: "Overview", icon: BarChart },
   { href: "/dashboard/admin/users", label: "Users", icon: Users },
   { href: "/dashboard/admin/pricing", label: "Pricing", icon: Tag },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },

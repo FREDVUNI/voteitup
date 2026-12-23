@@ -1,12 +1,13 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Search, Send } from "lucide-react";
-import { apiFetch, ApiError } from "../../lib/api";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Search } from "lucide-react";
+import { apiFetch } from "../../lib/api";
 import { ConversationSummary, Message } from "../../lib/types";
 import { useAuth } from "../../context/AuthContext";
 import PageLoader from "../../components/Spinner";
 import MessageBubble from "../../components/MessageBubble";
+import MessageComposer from "../../components/MessageComposer";
 
 const POLL_MS = 10000;
 
@@ -29,8 +30,6 @@ export default function AdminInbox() {
     email: string;
   } | null>(null);
   const [messages, setMessages] = useState<Message[] | null>(null);
-  const [body, setBody] = useState("");
-  const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -79,24 +78,14 @@ export default function AdminInbox() {
       .catch(() => setError("Could not load this conversation."));
   }
 
-  async function handleSend(e: FormEvent) {
-    e.preventDefault();
-    if (!body.trim() || !selectedId) return;
-    setIsSending(true);
-    setError(null);
-    try {
-      const message = await apiFetch<Message>(`/messages/conversations/${selectedId}`, {
-        method: "POST",
-        body: JSON.stringify({ body: body.trim() }),
-      });
-      setMessages((prev) => [...(prev ?? []), message]);
-      setBody("");
-      loadConversations();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not send your reply.");
-    } finally {
-      setIsSending(false);
-    }
+  async function handleSend(payload: { body?: string; attachmentUrl?: string }) {
+    if (!selectedId) return;
+    const message = await apiFetch<Message>(`/messages/conversations/${selectedId}`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    setMessages((prev) => [...(prev ?? []), message]);
+    loadConversations();
   }
 
   return (
@@ -166,7 +155,9 @@ export default function AdminInbox() {
                   )}
                 </div>
                 <p className="mt-1 truncate pl-[2.625rem] text-xs text-gray-500">
-                  {c.lastMessage ? c.lastMessage.body : "No messages yet"}
+                  {c.lastMessage
+                    ? c.lastMessage.body || (c.lastMessage.attachmentUrl ? "📷 Photo" : "")
+                    : "No messages yet"}
                 </p>
               </button>
             ))}
@@ -204,26 +195,7 @@ export default function AdminInbox() {
                 <div ref={bottomRef} />
               </div>
 
-              <form
-                onSubmit={handleSend}
-                className="flex items-center gap-2 border-t border-gray-200 p-4"
-              >
-                <input
-                  type="text"
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                  placeholder="Type a reply..."
-                  className="flex-1 rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                />
-                <button
-                  type="submit"
-                  disabled={isSending || !body.trim()}
-                  aria-label="Send reply"
-                  className="btn-gradient shrink-0 rounded-lg p-2.5 text-white disabled:opacity-50"
-                >
-                  <Send className="h-4 w-4" />
-                </button>
-              </form>
+              <MessageComposer onSend={handleSend} placeholder="Type a reply..." />
             </>
           )}
         </div>
