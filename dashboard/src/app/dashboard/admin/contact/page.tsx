@@ -76,8 +76,8 @@ export default function ContactMessagesPage() {
           Contact Messages
         </h1>
         <p className="mt-1 text-sm text-gray-500">
-          Submissions from the public "Contact Us" form on the marketing
-          site.
+          Submissions from the public &ldquo;Contact Us&rdquo; form on the
+          marketing site.
         </p>
       </div>
 
