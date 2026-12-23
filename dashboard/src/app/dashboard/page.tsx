@@ -19,7 +19,7 @@ import { useAuth } from "../context/AuthContext";
 import StatusBadge from "../components/StatusBadge";
 import BarChart from "../components/BarChart";
 import LineChart from "../components/LineChart";
-import CategoryBreakdown from "../components/CategoryBreakdown";
+import PieChart from "../components/PieChart";
 import { DotsLoader } from "../components/Spinner";
 
 function SuperAdminOverview() {
@@ -125,7 +125,7 @@ function SuperAdminOverview() {
           {isLoading ? (
             <div className="flex justify-center py-6"><DotsLoader /></div>
           ) : (
-            <CategoryBreakdown
+            <PieChart
               items={[
                 { label: "Voters", value: stats!.usersByRole.VOTER, colorClass: "bg-gray-400" },
                 { label: "School Admins", value: stats!.usersByRole.SCHOOL_ADMIN, colorClass: "bg-indigo-500" },
@@ -141,7 +141,7 @@ function SuperAdminOverview() {
           {isLoading ? (
             <div className="flex justify-center py-6"><DotsLoader /></div>
           ) : (
-            <CategoryBreakdown
+            <PieChart
               items={[
                 { label: "Draft", value: stats!.campaignsByStatus.DRAFT, colorClass: "bg-gray-400" },
                 { label: "Active", value: stats!.campaignsByStatus.ACTIVE, colorClass: "bg-green-500" },
