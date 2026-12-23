@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreatePlanDto } from './dto/create-plan.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';
@@ -45,6 +49,9 @@ export class PlansService {
 
   async create(dto: CreatePlanDto) {
     const slug = await this.uniqueSlug(dto.name);
+    if (dto.isDefault) {
+      await this.prisma.plan.updateMany({ data: { isDefault: false } });
+    }
     return this.prisma.plan.create({
       data: {
         name: dto.name,
@@ -54,6 +61,11 @@ export class PlansService {
         description: dto.description,
         features: dto.features ?? [],
         isPopular: dto.isPopular ?? false,
+        isDefault: dto.isDefault ?? false,
+        maxVoters: dto.maxVoters,
+        maxActiveCampaigns: dto.maxActiveCampaigns,
+        blogEnabled: dto.blogEnabled ?? true,
+        messagingEnabled: dto.messagingEnabled ?? true,
         sortOrder: dto.sortOrder ?? 0,
       },
     });
@@ -62,6 +74,12 @@ export class PlansService {
   async update(id: number, dto: UpdatePlanDto) {
     await this.getOne(id);
     const slug = dto.name ? await this.uniqueSlug(dto.name, id) : undefined;
+    if (dto.isDefault) {
+      await this.prisma.plan.updateMany({
+        where: { id: { not: id } },
+        data: { isDefault: false },
+      });
+    }
     return this.prisma.plan.update({
       where: { id },
       data: {
@@ -72,7 +90,15 @@ export class PlansService {
   }
 
   async remove(id: number) {
-    await this.getOne(id);
+    const plan = await this.getOne(id);
+    const schoolCount = await this.prisma.school.count({
+      where: { planId: id },
+    });
+    if (schoolCount > 0) {
+      throw new ConflictException(
+        `Can't delete "${plan.name}" — ${schoolCount} school${schoolCount === 1 ? ' is' : 's are'} currently on it.`,
+      );
+    }
     await this.prisma.plan.delete({ where: { id } });
     return { success: true };
   }

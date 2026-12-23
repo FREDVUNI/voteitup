@@ -8,10 +8,21 @@ export interface AuthUser {
   role: Role;
 }
 
+export type SubscriptionStatus = "ACTIVE" | "TRIALING" | "COMPLIMENTARY" | "CANCELED";
+
+export interface SchoolPlanSummary {
+  name: string;
+  maxVoters: number | null;
+  maxActiveCampaigns: number | null;
+  blogEnabled: boolean;
+  messagingEnabled: boolean;
+}
+
 export interface School {
   id: number;
   name: string;
   slug: string;
+  plan: SchoolPlanSummary | null;
 }
 
 export interface AuthSession {
@@ -29,7 +40,28 @@ export interface Plan {
   description: string | null;
   features: string[];
   isPopular: boolean;
+  isDefault: boolean;
+  maxVoters: number | null;
+  maxActiveCampaigns: number | null;
+  blogEnabled: boolean;
+  messagingEnabled: boolean;
   sortOrder: number;
+}
+
+export interface PlatformSchool {
+  id: number;
+  name: string;
+  slug: string;
+  subscriptionStatus: SubscriptionStatus;
+  createdAt: string;
+  plan: {
+    id: number;
+    name: string;
+    maxVoters: number | null;
+    maxActiveCampaigns: number | null;
+  };
+  voterCount: number;
+  activeCampaignCount: number;
 }
 
 export interface Campaign {

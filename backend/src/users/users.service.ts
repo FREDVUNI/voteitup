@@ -61,6 +61,21 @@ export class UsersService {
       throw new ConflictException('An account with this email already exists');
     }
 
+    const school = await this.prisma.school.findUniqueOrThrow({
+      where: { id: authUser.schoolId! },
+      include: { plan: true },
+    });
+    if (school.plan.maxVoters !== null) {
+      const voterCount = await this.prisma.user.count({
+        where: { schoolId: authUser.schoolId!, role: 'VOTER' },
+      });
+      if (voterCount >= school.plan.maxVoters) {
+        throw new BadRequestException(
+          `Your plan allows up to ${school.plan.maxVoters} voters. Contact support to upgrade.`,
+        );
+      }
+    }
+
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const voter = await this.prisma.user.create({
       data: {

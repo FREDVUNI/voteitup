@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -71,6 +72,10 @@ export class CampaignsService {
       slug = `${baseSlug}-${suffix++}`;
     }
 
+    if (dto.status === 'ACTIVE') {
+      await this.assertCanActivate(authUser.schoolId!);
+    }
+
     return this.prisma.campaign.create({
       data: {
         title: dto.title,
@@ -86,7 +91,10 @@ export class CampaignsService {
   }
 
   async update(authUser: AuthUser, id: number, dto: UpdateCampaignDto) {
-    await this.assertOwnedByCaller(authUser, id);
+    const campaign = await this.assertOwnedByCaller(authUser, id);
+    if (dto.status === 'ACTIVE' && campaign.status !== 'ACTIVE') {
+      await this.assertCanActivate(authUser.schoolId!, id);
+    }
     return this.prisma.campaign.update({
       where: { id },
       data: {
@@ -143,6 +151,31 @@ export class CampaignsService {
       onlyB: votersB.size - both,
       both,
     };
+  }
+
+  private async assertCanActivate(
+    schoolId: number,
+    excludeCampaignId?: number,
+  ) {
+    const school = await this.prisma.school.findUniqueOrThrow({
+      where: { id: schoolId },
+      include: { plan: true },
+    });
+    if (school.plan.maxActiveCampaigns === null) {
+      return;
+    }
+    const activeCount = await this.prisma.campaign.count({
+      where: {
+        schoolId,
+        status: 'ACTIVE',
+        ...(excludeCampaignId ? { id: { not: excludeCampaignId } } : {}),
+      },
+    });
+    if (activeCount >= school.plan.maxActiveCampaigns) {
+      throw new BadRequestException(
+        `Your plan allows up to ${school.plan.maxActiveCampaigns} active campaign${school.plan.maxActiveCampaigns === 1 ? '' : 's'} at once.`,
+      );
+    }
   }
 
   private async assertOwnedByCaller(authUser: AuthUser, id: number) {

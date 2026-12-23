@@ -22,12 +22,23 @@ enum CampaignStatus {
   CLOSED
 }
 
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  COMPLIMENTARY
+  CANCELED
+}
+
 model School {
-  id        Int      @id @default(autoincrement())
-  name      String
-  slug      String   @unique
-  joinCode  String   @unique
-  createdAt DateTime @default(now())
+  id                 Int                @id @default(autoincrement())
+  name               String
+  slug               String             @unique
+  joinCode           String             @unique
+  subscriptionStatus SubscriptionStatus @default(ACTIVE)
+  createdAt          DateTime           @default(now())
+
+  planId Int
+  plan   Plan @relation(fields: [planId], references: [id])
 
   users         User[]
   campaigns     Campaign[]
@@ -259,17 +270,24 @@ model DirectMessage {
 }
 
 model Plan {
-  id          Int      @id @default(autoincrement())
-  name        String
-  slug        String   @unique
-  priceCents  Int
-  interval    String   @default("month")
-  description String?
-  features    String[]
-  isPopular   Boolean  @default(false)
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                 Int      @id @default(autoincrement())
+  name               String
+  slug               String   @unique
+  priceCents         Int
+  interval           String   @default("month")
+  description        String?
+  features           String[]
+  isPopular          Boolean  @default(false)
+  isDefault          Boolean  @default(false)
+  maxVoters          Int?
+  maxActiveCampaigns Int?
+  blogEnabled        Boolean  @default(true)
+  messagingEnabled   Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  schools School[]
 }
 
 model ContactMessage {

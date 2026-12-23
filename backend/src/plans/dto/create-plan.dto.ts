@@ -38,6 +38,28 @@ export class CreatePlanDto {
   isPopular?: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  isDefault?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  maxVoters?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  maxActiveCampaigns?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  blogEnabled?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  messagingEnabled?: boolean;
+
+  @IsOptional()
   @IsInt()
   sortOrder?: number;
 }

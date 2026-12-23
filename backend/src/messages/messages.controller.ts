@@ -18,7 +18,9 @@ import { extname, join } from 'path';
 import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
+import { PlanFeatureGuard } from '../common/guards/plan-feature.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { RequiresFeature } from '../common/decorators/requires-feature.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { AuthUser } from '../common/types/auth-user';
 import { MessagesService } from './messages.service';
@@ -28,7 +30,8 @@ const ATTACHMENT_DIR = join(process.cwd(), 'uploads', 'messages');
 const ALLOWED_IMAGE_TYPES = /^image\/(jpeg|png|gif|webp)$/;
 
 @Controller('messages')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PlanFeatureGuard)
+@RequiresFeature('messaging')
 export class MessagesController {
   constructor(
     private messagesService: MessagesService,

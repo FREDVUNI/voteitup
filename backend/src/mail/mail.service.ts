@@ -60,4 +60,23 @@ export class MailService {
       'VoteItUp <no-reply@voteitup.app>';
     await this.transporter.sendMail({ from, to, subject, text });
   }
+
+  async sendAccountSetup(to: string, setupUrl: string) {
+    const subject = 'Set up your VoteItUp admin account';
+    const text = `An account was created for you on VoteItUp. Set a password to finish activating it.\n\nSet your password here: ${setupUrl}\n\nThis link expires in 7 days. If you weren't expecting this, you can ignore this email.`;
+
+    if (!this.transporter) {
+      // No SMTP configured: this is expected in local development. Log the
+      // link so the flow is still testable end to end without real email.
+      this.logger.warn(
+        `SMTP is not configured — account setup email not sent. Setup link for ${to}: ${setupUrl}`,
+      );
+      return;
+    }
+
+    const from =
+      this.config.get<string>('SMTP_FROM') ??
+      'VoteItUp <no-reply@voteitup.app>';
+    await this.transporter.sendMail({ from, to, subject, text });
+  }
 }

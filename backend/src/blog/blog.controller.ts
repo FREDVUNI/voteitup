@@ -21,7 +21,9 @@ import { extname, join } from 'path';
 import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
+import { PlanFeatureGuard } from '../common/guards/plan-feature.guard';
 import { Roles } from '../common/decorators/roles.decorator';
+import { RequiresFeature } from '../common/decorators/requires-feature.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { AuthUser } from '../common/types/auth-user';
 import { BlogService } from './blog.service';
@@ -35,7 +37,8 @@ const COMMENT_ATTACHMENT_DIR = join(process.cwd(), 'uploads', 'comments');
 const ALLOWED_IMAGE_TYPES = /^image\/(jpeg|png|gif|webp)$/;
 
 @Controller('blog')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PlanFeatureGuard)
+@RequiresFeature('blog')
 export class BlogController {
   constructor(
     private blogService: BlogService,

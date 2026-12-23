@@ -11,6 +11,7 @@ import * as crypto from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { generateJoinCode } from '../common/utils/join-code';
+import { serializeSchool } from '../common/utils/serialize-school';
 import { RegisterSchoolDto } from './dto/register-school.dto';
 import { RegisterVoterDto } from './dto/register-voter.dto';
 import { LoginDto } from './dto/login.dto';
@@ -80,11 +81,20 @@ export class AuthService {
       joinCode = generateJoinCode();
     }
 
+    const defaultPlan = await this.prisma.plan.findFirst({
+      where: { isDefault: true },
+    });
+    if (!defaultPlan) {
+      throw new BadRequestException(
+        'No default plan is configured. Please contact support.',
+      );
+    }
+
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
     const { school, admin } = await this.prisma.$transaction(async (tx) => {
       const school = await tx.school.create({
-        data: { name: dto.schoolName, slug, joinCode },
+        data: { name: dto.schoolName, slug, joinCode, planId: defaultPlan.id },
       });
       const admin = await tx.user.create({
         data: {
@@ -108,13 +118,14 @@ export class AuthService {
         email: admin.email,
         role: admin.role,
       },
-      school: { id: school.id, name: school.name, slug: school.slug },
+      school: serializeSchool({ ...school, plan: defaultPlan }),
     };
   }
 
   async registerVoter(dto: RegisterVoterDto) {
     const school = await this.prisma.school.findUnique({
       where: { joinCode: dto.joinCode.trim().toUpperCase() },
+      include: { plan: true },
     });
     if (!school) {
       throw new BadRequestException('Invalid school code');
@@ -125,6 +136,17 @@ export class AuthService {
     });
     if (existing) {
       throw new ConflictException('An account with this email already exists');
+    }
+
+    if (school.plan.maxVoters !== null) {
+      const voterCount = await this.prisma.user.count({
+        where: { schoolId: school.id, role: 'VOTER' },
+      });
+      if (voterCount >= school.plan.maxVoters) {
+        throw new BadRequestException(
+          `This school's plan allows up to ${school.plan.maxVoters} voters. Contact your school admin.`,
+        );
+      }
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
@@ -168,7 +190,7 @@ export class AuthService {
       this.prisma.user.update({
         where: { id: verificationToken.userId },
         data: { emailVerifiedAt: new Date() },
-        include: { school: true },
+        include: { school: { include: { plan: true } } },
       }),
       this.prisma.emailVerificationToken.update({
         where: { id: verificationToken.id },
@@ -185,13 +207,7 @@ export class AuthService {
         email: user.email,
         role: user.role,
       },
-      school: user.school
-        ? {
-            id: user.school.id,
-            name: user.school.name,
-            slug: user.school.slug,
-          }
-        : null,
+      school: serializeSchool(user.school),
     };
   }
 
@@ -236,7 +252,7 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
-      include: { school: true },
+      include: { school: { include: { plan: true } } },
     });
     if (!user) {
       throw new UnauthorizedException('Invalid email or password');
@@ -262,13 +278,7 @@ export class AuthService {
         email: user.email,
         role: user.role,
       },
-      school: user.school
-        ? {
-            id: user.school.id,
-            name: user.school.name,
-            slug: user.school.slug,
-          }
-        : null,
+      school: serializeSchool(user.school),
     };
   }
 
