@@ -20,6 +20,18 @@ function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
 
+function isSubscriptionExpired(
+  subscriptionStatus: string,
+  expiresAt: Date | null,
+): boolean {
+  return (
+    (subscriptionStatus === 'TRIALING' ||
+      subscriptionStatus === 'COMPLIMENTARY') &&
+    expiresAt !== null &&
+    expiresAt.getTime() < Date.now()
+  );
+}
+
 @Injectable()
 export class SuperAdminService {
   constructor(
@@ -46,6 +58,8 @@ export class SuperAdminService {
       name: school.name,
       slug: school.slug,
       subscriptionStatus: school.subscriptionStatus,
+      expiresAt: school.expiresAt,
+      isExpired: isSubscriptionExpired(school.subscriptionStatus, school.expiresAt),
       createdAt: school.createdAt,
       plan: {
         id: school.plan.id,
@@ -73,6 +87,16 @@ export class SuperAdminService {
       throw new BadRequestException('That plan does not exist');
     }
 
+    const subscriptionStatus = dto.subscriptionStatus ?? 'ACTIVE';
+    let expiresAt: Date | null = null;
+    if (subscriptionStatus === 'TRIALING' || subscriptionStatus === 'COMPLIMENTARY') {
+      if (dto.expiresAt) {
+        expiresAt = new Date(dto.expiresAt);
+      } else if (subscriptionStatus === 'TRIALING') {
+        throw new BadRequestException('Trialing schools need an end date.');
+      }
+    }
+
     const baseSlug = slugify(dto.schoolName);
     let slug = baseSlug;
     let suffix = 1;
@@ -97,7 +121,8 @@ export class SuperAdminService {
           slug,
           joinCode,
           planId: dto.planId,
-          subscriptionStatus: dto.subscriptionStatus ?? 'ACTIVE',
+          subscriptionStatus,
+          expiresAt,
         },
       });
       const admin = await tx.user.create({
@@ -146,14 +171,43 @@ export class SuperAdminService {
         throw new BadRequestException('That plan does not exist');
       }
     }
-    return this.prisma.school.update({
+
+    const resultingStatus = dto.subscriptionStatus ?? school.subscriptionStatus;
+    let expiresAt: Date | null;
+    if (resultingStatus === 'ACTIVE' || resultingStatus === 'CANCELED') {
+      expiresAt = null;
+    } else if (dto.expiresAt !== undefined) {
+      expiresAt = new Date(dto.expiresAt);
+    } else {
+      expiresAt = school.expiresAt;
+    }
+    if (resultingStatus === 'TRIALING' && !expiresAt) {
+      throw new BadRequestException('Trialing schools need an end date.');
+    }
+
+    const expiresAtChanged =
+      (expiresAt?.getTime() ?? null) !== (school.expiresAt?.getTime() ?? null);
+
+    const updated = await this.prisma.school.update({
       where: { id },
       data: {
         planId: dto.planId,
         subscriptionStatus: dto.subscriptionStatus,
+        expiresAt,
+        ...(expiresAtChanged
+          ? { trialReminderSentAt: null, trialExpiredNotifiedAt: null }
+          : {}),
       },
       include: { plan: true },
     });
+
+    return {
+      ...updated,
+      isExpired: isSubscriptionExpired(
+        updated.subscriptionStatus,
+        updated.expiresAt,
+      ),
+    };
   }
 
   async listContactMessages() {

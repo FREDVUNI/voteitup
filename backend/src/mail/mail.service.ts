@@ -149,4 +149,47 @@ export class MailService {
       'VoteItUp <no-reply@voteitup.app>';
     await this.transporter.sendMail({ from, to, subject, text });
   }
+
+  async sendTrialEndingSoon(to: string, planName: string, expiresAt: Date) {
+    const formattedDate = expiresAt.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+    const subject = 'Your VoteItUp trial is ending soon';
+    const text = `Your school's ${planName} trial on VoteItUp ends on ${formattedDate}. After that, your school will fall back to the Free plan's limits. Contact support if you'd like to keep your current plan.`;
+
+    if (!this.transporter) {
+      // No SMTP configured: this is expected in local development. Log the
+      // message so the flow is still testable end to end without real email.
+      this.logger.warn(
+        `SMTP is not configured — trial-ending-soon email not sent to ${to}: ${text}`,
+      );
+      return;
+    }
+
+    const from =
+      this.config.get<string>('SMTP_FROM') ??
+      'VoteItUp <no-reply@voteitup.app>';
+    await this.transporter.sendMail({ from, to, subject, text });
+  }
+
+  async sendTrialExpired(to: string) {
+    const subject = 'Your VoteItUp trial has ended';
+    const text = `Your school's trial period on VoteItUp has ended. Your school is now on the Free plan's limits. Contact support if you'd like to keep your previous plan's features.`;
+
+    if (!this.transporter) {
+      // No SMTP configured: this is expected in local development. Log the
+      // message so the flow is still testable end to end without real email.
+      this.logger.warn(
+        `SMTP is not configured — trial-expired email not sent to ${to}: ${text}`,
+      );
+      return;
+    }
+
+    const from =
+      this.config.get<string>('SMTP_FROM') ??
+      'VoteItUp <no-reply@voteitup.app>';
+    await this.transporter.sendMail({ from, to, subject, text });
+  }
 }

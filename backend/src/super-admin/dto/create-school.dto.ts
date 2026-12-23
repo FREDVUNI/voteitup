@@ -1,6 +1,7 @@
 import {
   IsEmail,
   IsIn,
+  IsISO8601,
   IsInt,
   IsOptional,
   IsString,
@@ -25,4 +26,8 @@ export class CreateSchoolDto {
   @IsOptional()
   @IsIn(['ACTIVE', 'TRIALING', 'COMPLIMENTARY', 'CANCELED'])
   subscriptionStatus?: 'ACTIVE' | 'TRIALING' | 'COMPLIMENTARY' | 'CANCELED';
+
+  @IsOptional()
+  @IsISO8601()
+  expiresAt?: string;
 }

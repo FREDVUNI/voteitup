@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/types/auth-user';
 import { slugify } from '../common/utils/slugify';
+import { resolveEffectivePlan } from '../common/utils/effective-plan';
 import { CreateCampaignDto } from './dto/create-campaign.dto';
 import { UpdateCampaignDto } from './dto/update-campaign.dto';
 
@@ -161,7 +162,8 @@ export class CampaignsService {
       where: { id: schoolId },
       include: { plan: true },
     });
-    if (school.plan.maxActiveCampaigns === null) {
+    const effectivePlan = await resolveEffectivePlan(this.prisma, school);
+    if (effectivePlan.maxActiveCampaigns === null) {
       return;
     }
     const activeCount = await this.prisma.campaign.count({
@@ -171,9 +173,9 @@ export class CampaignsService {
         ...(excludeCampaignId ? { id: { not: excludeCampaignId } } : {}),
       },
     });
-    if (activeCount >= school.plan.maxActiveCampaigns) {
+    if (activeCount >= effectivePlan.maxActiveCampaigns) {
       throw new BadRequestException(
-        `Your plan allows up to ${school.plan.maxActiveCampaigns} active campaign${school.plan.maxActiveCampaigns === 1 ? '' : 's'} at once.`,
+        `Your plan allows up to ${effectivePlan.maxActiveCampaigns} active campaign${effectivePlan.maxActiveCampaigns === 1 ? '' : 's'} at once.`,
       );
     }
   }

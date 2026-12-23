@@ -11,6 +11,7 @@ import {
   REQUIRES_FEATURE_KEY,
 } from '../decorators/requires-feature.decorator';
 import { AuthUser } from '../types/auth-user';
+import { resolveEffectivePlan } from '../utils/effective-plan';
 
 const FEATURE_LABELS: Record<PlanFeature, string> = {
   blog: 'Blogging',
@@ -51,7 +52,11 @@ export class PlanFeatureGuard implements CanActivate {
       where: { id: user.schoolId },
       include: { plan: true },
     });
-    if (!school?.plan[FEATURE_FLAGS[feature]]) {
+    if (!school) {
+      return true;
+    }
+    const effectivePlan = await resolveEffectivePlan(this.prisma, school);
+    if (!effectivePlan[FEATURE_FLAGS[feature]]) {
       throw new ForbiddenException(
         `${FEATURE_LABELS[feature]} isn't included in your school's plan.`,
       );

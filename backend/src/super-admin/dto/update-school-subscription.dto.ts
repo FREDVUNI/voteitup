@@ -1,4 +1,4 @@
-import { IsIn, IsInt, IsOptional } from 'class-validator';
+import { IsIn, IsISO8601, IsInt, IsOptional } from 'class-validator';
 
 export class UpdateSchoolSubscriptionDto {
   @IsOptional()
@@ -8,4 +8,8 @@ export class UpdateSchoolSubscriptionDto {
   @IsOptional()
   @IsIn(['ACTIVE', 'TRIALING', 'COMPLIMENTARY', 'CANCELED'])
   subscriptionStatus?: 'ACTIVE' | 'TRIALING' | 'COMPLIMENTARY' | 'CANCELED';
+
+  @IsOptional()
+  @IsISO8601()
+  expiresAt?: string;
 }
