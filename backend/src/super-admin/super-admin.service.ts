@@ -118,7 +118,7 @@ export class SuperAdminService {
     // The admin never sees this password — they set their own via the
     // account-setup link sent below.
     const unusablePassword = crypto.randomBytes(32).toString('hex');
-    const passwordHash = await bcrypt.hash(unusablePassword, 10);
+    const passwordHash = await bcrypt.hash(unusablePassword, 12);
 
     const { school, admin } = await this.prisma.$transaction(async (tx) => {
       const school = await tx.school.create({

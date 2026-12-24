@@ -6,16 +6,21 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from '../common/types/auth-user';
 import { resolveEffectivePlan } from '../common/utils/effective-plan';
+import { signAuthToken } from '../common/utils/auth-token';
 import { CreateVoterDto } from './dto/create-voter.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { AdminResetPasswordDto } from './dto/admin-reset-password.dto';
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private jwtService: JwtService,
+  ) {}
 
   async listAll() {
     return this.prisma.user.findMany({
@@ -78,7 +83,7 @@ export class UsersService {
       }
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const passwordHash = await bcrypt.hash(dto.password, 12);
     const voter = await this.prisma.user.create({
       data: {
         email: dto.email,
@@ -130,12 +135,16 @@ export class UsersService {
       throw new UnauthorizedException('Current password is incorrect');
     }
 
-    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
-    await this.prisma.user.update({
+    const passwordHash = await bcrypt.hash(dto.newPassword, 12);
+    const updated = await this.prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
     });
-    return { success: true };
+
+    // Changing the password invalidates every token issued before it — issue
+    // a fresh one so this session (the one making the change) stays signed in.
+    const token = await signAuthToken(this.jwtService, updated);
+    return { success: true, token };
   }
 
   async resetVoterPassword(
@@ -150,10 +159,10 @@ export class UsersService {
       throw new NotFoundException('Voter not found');
     }
 
-    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    const passwordHash = await bcrypt.hash(dto.newPassword, 12);
     await this.prisma.user.update({
       where: { id: voterId },
-      data: { passwordHash },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
     });
     return { success: true };
   }
@@ -166,10 +175,10 @@ export class UsersService {
       throw new NotFoundException('School admin not found');
     }
 
-    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    const passwordHash = await bcrypt.hash(dto.newPassword, 12);
     await this.prisma.user.update({
       where: { id: adminId },
-      data: { passwordHash },
+      data: { passwordHash, tokenVersion: { increment: 1 } },
     });
     return { success: true };
   }
