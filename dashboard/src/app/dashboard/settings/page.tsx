@@ -5,9 +5,10 @@ import { Copy, Info, KeyRound, Mail, RefreshCw, School, ShieldCheck, Users } fro
 import { apiFetch, ApiError } from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
+import PasswordInput from "../../components/PasswordInput";
 
 const inputClass =
-  "mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500";
+  "mt-1.5 block w-full rounded-lg border border-gray-300 pl-3.5 pr-10 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500";
 const labelClass = "block text-sm font-semibold text-gray-700";
 
 function initials(name: string): string {
@@ -226,8 +227,7 @@ export default function SettingsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className={labelClass}>Current password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   value={currentPassword}
                   onChange={(e) => {
                     setCurrentPassword(e.target.value);
@@ -239,8 +239,7 @@ export default function SettingsPage() {
               </div>
               <div>
                 <label className={labelClass}>New password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   value={newPassword}
                   onChange={(e) => {
                     setNewPassword(e.target.value);
@@ -252,8 +251,7 @@ export default function SettingsPage() {
               </div>
               <div>
                 <label className={labelClass}>Confirm new password</label>
-                <input
-                  type="password"
+                <PasswordInput
                   value={confirmPassword}
                   onChange={(e) => {
                     setConfirmPassword(e.target.value);

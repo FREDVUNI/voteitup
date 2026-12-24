@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
 import { apiFetch, ApiError } from "../lib/api";
 import { LANDING_URL } from "../lib/config";
+import PasswordInput from "../components/PasswordInput";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -96,14 +97,13 @@ function ResetPasswordForm() {
                 <label className="block text-sm font-medium text-gray-700">
                   New password
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   value={newPassword}
                   onChange={(e) => {
                     setNewPassword(e.target.value);
                     setError(null);
                   }}
-                  className="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm shadow-sm placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="mt-1.5 block w-full rounded-lg border border-gray-300 pl-3.5 pr-10 py-2.5 text-sm shadow-sm placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   placeholder="At least 8 characters"
                 />
               </div>
@@ -111,14 +111,13 @@ function ResetPasswordForm() {
                 <label className="block text-sm font-medium text-gray-700">
                   Confirm new password
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   value={confirmPassword}
                   onChange={(e) => {
                     setConfirmPassword(e.target.value);
                     setError(null);
                   }}
-                  className="mt-1.5 block w-full rounded-lg border border-gray-300 px-3.5 py-2.5 text-sm shadow-sm placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="mt-1.5 block w-full rounded-lg border border-gray-300 pl-3.5 pr-10 py-2.5 text-sm shadow-sm placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   placeholder="Re-enter your new password"
                 />
               </div>
