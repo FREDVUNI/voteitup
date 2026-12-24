@@ -9,9 +9,11 @@ import StatusBadge from "../../components/StatusBadge";
 import TableSearch from "../../components/TableSearch";
 import SortableTh from "../../components/SortableTh";
 import PageLoader from "../../components/Spinner";
+import Pagination from "../../components/Pagination";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 
+const PAGE_SIZE = 10;
 type SortKey = "title" | "polls" | "status";
 
 export default function CampaignsPage() {
@@ -21,6 +23,7 @@ export default function CampaignsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [sortKey, setSortKey] = useState<SortKey>("title");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -60,6 +63,7 @@ export default function CampaignsPage() {
       setSortKey(key);
       setSortDir("asc");
     }
+    setPage(1);
   }
 
   const visible = useMemo(() => {
@@ -83,6 +87,16 @@ export default function CampaignsPage() {
     });
     return sorted;
   }, [campaigns, query, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const pageItems = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return visible.slice(start, start + PAGE_SIZE);
+  }, [visible, page]);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
@@ -110,7 +124,10 @@ export default function CampaignsPage() {
           <div className="px-5 py-3 border-b border-gray-200">
             <TableSearch
               value={query}
-              onChange={setQuery}
+              onChange={(q) => {
+                setQuery(q);
+                setPage(1);
+              }}
               placeholder="Search campaigns..."
             />
           </div>
@@ -177,7 +194,7 @@ export default function CampaignsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {visible.map((campaign) => (
+                {pageItems.map((campaign) => (
                   <tr key={campaign.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5 max-w-[10rem] sm:max-w-md">
                       <Link
@@ -225,6 +242,7 @@ export default function CampaignsPage() {
             </table>
           </div>
         )}
+        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
     </div>
   );

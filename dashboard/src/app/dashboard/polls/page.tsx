@@ -8,13 +8,16 @@ import StatusBadge from "../../components/StatusBadge";
 import TableSearch from "../../components/TableSearch";
 import SortableTh from "../../components/SortableTh";
 import PageLoader from "../../components/Spinner";
+import Pagination from "../../components/Pagination";
 
+const PAGE_SIZE = 10;
 type SortKey = "question" | "campaign" | "votes";
 
 export default function PollsPage() {
   const [polls, setPolls] = useState<Poll[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [sortKey, setSortKey] = useState<SortKey>("question");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
@@ -31,6 +34,7 @@ export default function PollsPage() {
       setSortKey(key);
       setSortDir("asc");
     }
+    setPage(1);
   }
 
   function totalVotes(poll: Poll) {
@@ -59,6 +63,16 @@ export default function PollsPage() {
     return sorted;
   }, [polls, query, sortKey, sortDir]);
 
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const pageItems = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return visible.slice(start, start + PAGE_SIZE);
+  }, [visible, page]);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 space-y-6">
       <div>
@@ -73,7 +87,10 @@ export default function PollsPage() {
           <div className="px-5 py-3 border-b border-gray-200">
             <TableSearch
               value={query}
-              onChange={setQuery}
+              onChange={(q) => {
+                setQuery(q);
+                setPage(1);
+              }}
               placeholder="Search polls..."
             />
           </div>
@@ -129,7 +146,7 @@ export default function PollsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {visible.map((poll) => (
+                {pageItems.map((poll) => (
                   <tr key={poll.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3.5 max-w-[10rem] sm:max-w-md">
                       <Link
@@ -161,6 +178,7 @@ export default function PollsPage() {
             </table>
           </div>
         )}
+        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
       </div>
     </div>
   );
