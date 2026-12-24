@@ -14,6 +14,7 @@ import {
   School,
   Mail,
   LifeBuoy,
+  TrendingUp,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -53,6 +54,7 @@ const superAdminNavItems = [
   { href: "/dashboard/admin/users", label: "Users", icon: Users },
   { href: "/dashboard/admin/pricing", label: "Pricing", icon: Tag },
   { href: "/dashboard/admin/contact", label: "Contact Messages", icon: Mail },
+  { href: "/dashboard/admin/reports", label: "Reports", icon: TrendingUp },
   supportNavItem,
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];

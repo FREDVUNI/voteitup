@@ -243,3 +243,34 @@ export interface PlatformStats {
     posts: number;
   }[];
 }
+
+export interface RevenueReport {
+  mrrCents: number;
+  arrCents: number;
+  schoolsByStatus: Record<SubscriptionStatus, number>;
+  schoolsByPlan: { planId: number; planName: string; count: number }[];
+  upcomingExpirations: {
+    id: number;
+    name: string;
+    subscriptionStatus: SubscriptionStatus;
+    planName: string;
+    expiresAt: string | null;
+    isExpired: boolean;
+  }[];
+}
+
+export interface GrowthReport {
+  days: number;
+  signupsByDay: { date: string; count: number }[];
+  votesByDay: { date: string; count: number }[];
+}
+
+export interface ReportCampaign {
+  id: number;
+  title: string;
+  status: CampaignStatus;
+  schoolName: string;
+  pollCount: number;
+  voteCount: number;
+  createdAt: string;
+}
