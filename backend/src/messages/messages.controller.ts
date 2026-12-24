@@ -14,7 +14,7 @@ import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { randomUUID } from 'crypto';
 import { diskStorage } from 'multer';
-import { extname, join } from 'path';
+import { join } from 'path';
 import { mkdirSync } from 'fs';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -23,11 +23,14 @@ import { Roles } from '../common/decorators/roles.decorator';
 import { RequiresFeature } from '../common/decorators/requires-feature.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { AuthUser } from '../common/types/auth-user';
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  extensionForImageMime,
+} from '../common/utils/image-upload';
 import { MessagesService } from './messages.service';
 import { SendMessageDto } from './dto/send-message.dto';
 
 const ATTACHMENT_DIR = join(process.cwd(), 'uploads', 'messages');
-const ALLOWED_IMAGE_TYPES = /^image\/(jpeg|png|gif|webp)$/;
 
 @Controller('messages')
 @UseGuards(JwtAuthGuard, PlanFeatureGuard)
@@ -47,12 +50,12 @@ export class MessagesController {
           cb(null, ATTACHMENT_DIR);
         },
         filename: (_req, file, cb) => {
-          cb(null, `${randomUUID()}${extname(file.originalname)}`);
+          cb(null, `${randomUUID()}${extensionForImageMime(file.mimetype)}`);
         },
       }),
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
-        if (!ALLOWED_IMAGE_TYPES.test(file.mimetype)) {
+        if (!ALLOWED_IMAGE_MIME_TYPES.test(file.mimetype)) {
           cb(new BadRequestException('Only image files are allowed'), false);
           return;
         }
