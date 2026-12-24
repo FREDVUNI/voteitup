@@ -83,6 +83,7 @@ export class SupportController {
   @Post('my-conversation')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   sendMyMessage(@CurrentUser() user: AuthUser, @Body() dto: SendMessageDto) {
     return this.supportService.sendMyMessage(user, dto);
   }
@@ -104,6 +105,7 @@ export class SupportController {
   @Post('conversations/:id')
   @UseGuards(RolesGuard)
   @Roles('SUPER_ADMIN')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   sendToConversation(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,
