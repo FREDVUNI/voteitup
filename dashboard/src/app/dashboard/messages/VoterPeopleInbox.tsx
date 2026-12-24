@@ -131,6 +131,7 @@ export default function VoterPeopleInbox() {
                 <button
                   onClick={closeCompose}
                   aria-label="Cancel"
+                  title="Cancel"
                   className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
                 >
                   <X className="h-4 w-4" />
@@ -255,6 +256,7 @@ export default function VoterPeopleInbox() {
                 <button
                   onClick={() => setSelectedPeer(null)}
                   aria-label="Back to conversations"
+                  title="Back to conversations"
                   className="text-gray-400 hover:text-gray-600 sm:hidden"
                 >
                   <ArrowLeft className="h-4 w-4" />

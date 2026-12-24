@@ -201,6 +201,7 @@ export default function PricingAdminPage() {
                         <Link
                           href={`/dashboard/admin/pricing/${plan.id}/edit`}
                           aria-label={`Edit ${plan.name}`}
+                          title={`Edit ${plan.name}`}
                           className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
                         >
                           <Pencil className="h-4 w-4" />
@@ -209,6 +210,7 @@ export default function PricingAdminPage() {
                           onClick={() => handleDelete(plan)}
                           disabled={deletingId === plan.id}
                           aria-label={`Delete ${plan.name}`}
+                          title={`Delete ${plan.name}`}
                           className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 transition-colors"
                         >
                           <Trash2 className="h-4 w-4" />

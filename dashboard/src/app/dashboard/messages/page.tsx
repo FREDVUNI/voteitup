@@ -33,6 +33,7 @@ function NotificationPrompt() {
         <button
           onClick={() => setDismissed(true)}
           aria-label="Dismiss"
+          title="Dismiss"
           className="text-indigo-400 hover:text-indigo-700"
         >
           <X className="h-4 w-4" />

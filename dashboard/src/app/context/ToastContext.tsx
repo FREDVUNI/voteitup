@@ -69,6 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               onClick={() => dismiss(toast.id)}
               className="text-gray-400 hover:text-gray-600"
               aria-label="Dismiss"
+              title="Dismiss"
             >
               <X className="h-4 w-4" />
             </button>

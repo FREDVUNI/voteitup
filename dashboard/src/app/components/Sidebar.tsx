@@ -136,6 +136,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           </Link>
           <button
             aria-label="Close sidebar"
+            title="Close sidebar"
             className="lg:hidden text-gray-400 hover:text-white rounded-md p-1 hover:bg-white/10 transition-colors"
             onClick={() => setIsSidebarOpen(false)}
           >

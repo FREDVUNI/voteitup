@@ -118,6 +118,7 @@ export default function BlogPage() {
             <button
               onClick={() => setViewMode("grid")}
               aria-label="Grid view"
+              title="Grid view"
               aria-pressed={viewMode === "grid"}
               className={`rounded-md p-1.5 transition-colors ${
                 viewMode === "grid"
@@ -130,6 +131,7 @@ export default function BlogPage() {
             <button
               onClick={() => setViewMode("list")}
               aria-label="List view"
+              title="List view"
               aria-pressed={viewMode === "list"}
               className={`rounded-md p-1.5 transition-colors ${
                 viewMode === "list"
@@ -419,6 +421,7 @@ export default function BlogPage() {
                             <Link
                               href={`/dashboard/blog/${post.slug}/edit`}
                               aria-label={`Edit ${post.title}`}
+                              title={`Edit ${post.title}`}
                               className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
                             >
                               <Pencil className="h-4 w-4" />
@@ -427,6 +430,7 @@ export default function BlogPage() {
                               onClick={() => handleDelete(post)}
                               disabled={deletingId === post.id}
                               aria-label={`Delete ${post.title}`}
+                              title={`Delete ${post.title}`}
                               className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 transition-colors"
                             >
                               <Trash2 className="h-4 w-4" />

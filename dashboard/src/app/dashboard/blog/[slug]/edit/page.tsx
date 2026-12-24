@@ -175,6 +175,7 @@ export default function EditBlogPostPage() {
                     type="button"
                     onClick={handleRemoveCoverImage}
                     aria-label="Remove cover image"
+                    title="Remove cover image"
                     className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 text-white hover:bg-gray-700"
                   >
                     <X className="h-3.5 w-3.5" />

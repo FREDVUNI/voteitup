@@ -455,6 +455,7 @@ export default function SuperAdminSchoolsPage() {
                 type="button"
                 onClick={() => setShowNewForm(false)}
                 aria-label="Close"
+                title="Close"
                 className="shrink-0 rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5">

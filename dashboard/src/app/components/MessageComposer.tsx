@@ -78,6 +78,7 @@ export default function MessageComposer({
               type="button"
               onClick={() => setAttachmentUrl(null)}
               aria-label="Remove attachment"
+              title="Remove attachment"
               className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-gray-900 text-white hover:bg-gray-700"
             >
               <X className="h-3 w-3" />
@@ -129,6 +130,7 @@ export default function MessageComposer({
           type="submit"
           disabled={isSending || isUploading || (!body.trim() && !attachmentUrl)}
           aria-label="Send message"
+          title="Send message"
           className="btn-gradient shrink-0 rounded-lg p-2.5 text-white disabled:opacity-50"
         >
           <Send className="h-4 w-4" />

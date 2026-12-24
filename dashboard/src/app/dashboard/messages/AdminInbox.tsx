@@ -175,6 +175,7 @@ export default function AdminInbox() {
                 <button
                   onClick={() => setSelectedId(null)}
                   aria-label="Back to conversations"
+                  title="Back to conversations"
                   className="text-gray-400 hover:text-gray-600 sm:hidden"
                 >
                   <ArrowLeft className="h-4 w-4" />

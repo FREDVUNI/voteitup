@@ -217,6 +217,7 @@ export default function BlogPostPage() {
                     onClick={() => handleDeleteComment(comment.id)}
                     disabled={deletingCommentId === comment.id}
                     aria-label="Delete comment"
+                    title="Delete comment"
                     className="shrink-0 rounded-md p-1.5 text-gray-300 opacity-0 transition-opacity hover:bg-red-50 hover:text-red-600 disabled:opacity-50 group-hover:opacity-100"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

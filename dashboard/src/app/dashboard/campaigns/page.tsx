@@ -221,6 +221,7 @@ export default function CampaignsPage() {
                           <Link
                             href={`/dashboard/campaigns/${campaign.slug}/edit`}
                             aria-label={`Edit ${campaign.title}`}
+                            title={`Edit ${campaign.title}`}
                             className="rounded-md p-1.5 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
                           >
                             <Pencil className="h-4 w-4" />
@@ -229,6 +230,7 @@ export default function CampaignsPage() {
                             onClick={() => handleDelete(campaign)}
                             disabled={deletingId === campaign.id}
                             aria-label={`Delete ${campaign.title}`}
+                            title={`Delete ${campaign.title}`}
                             className="rounded-md p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 transition-colors"
                           >
                             <Trash2 className="h-4 w-4" />

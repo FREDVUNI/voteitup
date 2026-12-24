@@ -54,6 +54,7 @@ export default function Topbar({
         className="lg:hidden text-gray-600"
         onClick={onOpenSidebar}
         aria-label="Open menu"
+        title="Open menu"
       >
         <Menu className="h-6 w-6" />
       </button>

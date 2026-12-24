@@ -51,6 +51,7 @@ export default function MessageBubble({
               type="button"
               onClick={() => setIsZoomed(false)}
               aria-label="Close"
+              title="Close"
               className="absolute right-4 top-4 rounded-md p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-6 w-6">
