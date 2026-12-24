@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import { randomUUID } from 'crypto';
 import { diskStorage } from 'multer';
 import { join } from 'path';
@@ -92,6 +93,7 @@ export class BlogController {
   @Post(':id/comments')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN', 'VOTER')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   createComment(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,

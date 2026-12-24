@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import { randomUUID } from 'crypto';
 import { diskStorage } from 'multer';
 import { join } from 'path';
@@ -82,6 +83,7 @@ export class MessagesController {
   @Post('my-conversation')
   @UseGuards(RolesGuard)
   @Roles('VOTER')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   sendMyMessage(@CurrentUser() user: AuthUser, @Body() dto: SendMessageDto) {
     return this.messagesService.sendMyMessage(user, dto);
   }
@@ -106,6 +108,7 @@ export class MessagesController {
   @Post('conversations/:id')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   sendToConversation(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,
@@ -141,6 +144,7 @@ export class MessagesController {
   @Post('direct/:otherUserId')
   @UseGuards(RolesGuard)
   @Roles('VOTER')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   sendDirectMessage(
     @CurrentUser() user: AuthUser,
     @Param('otherUserId', ParseIntPipe) otherUserId: number,
