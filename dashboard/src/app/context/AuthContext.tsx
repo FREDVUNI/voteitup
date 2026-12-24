@@ -37,6 +37,7 @@ interface AuthContextValue {
   login: (email: string, password: string, remember?: boolean) => Promise<void>;
   registerSchool: (input: RegisterSchoolInput) => Promise<void>;
   verifyEmail: (token: string) => Promise<void>;
+  refreshToken: (token: string) => void;
   logout: () => void;
 }
 
@@ -103,6 +104,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [persistSession],
   );
 
+  // Swaps in a freshly-issued token without touching user/school state —
+  // used after changing your own password, which invalidates prior tokens.
+  const refreshToken = useCallback((token: string) => {
+    persistToken(token, isRememberedToken());
+  }, []);
+
   const logout = useCallback(() => {
     persistToken(null);
     clearSessionItem(USER_KEY);
@@ -121,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         registerSchool,
         verifyEmail,
+        refreshToken,
         logout,
       }}
     >

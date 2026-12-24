@@ -26,7 +26,7 @@ function roleLabel(role?: string): string {
 }
 
 export default function SettingsPage() {
-  const { user, school } = useAuth();
+  const { user, school, refreshToken } = useAuth();
   const { showSuccess, showError } = useToast();
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -100,10 +100,14 @@ export default function SettingsPage() {
 
     setIsSavingPassword(true);
     try {
-      await apiFetch("/users/me/password", {
-        method: "PATCH",
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
+      const result = await apiFetch<{ success: boolean; token: string }>(
+        "/users/me/password",
+        {
+          method: "PATCH",
+          body: JSON.stringify({ currentPassword, newPassword }),
+        },
+      );
+      refreshToken(result.token);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
