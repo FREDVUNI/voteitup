@@ -13,6 +13,7 @@ import { MailService } from '../mail/mail.service';
 import { generateJoinCode } from '../common/utils/join-code';
 import { serializeSchool } from '../common/utils/serialize-school';
 import { resolveEffectivePlan } from '../common/utils/effective-plan';
+import { signAuthToken } from '../common/utils/auth-token';
 import { RegisterSchoolDto } from './dto/register-school.dto';
 import { RegisterVoterDto } from './dto/register-voter.dto';
 import { LoginDto } from './dto/login.dto';
@@ -47,19 +48,14 @@ export class AuthService {
     private mailService: MailService,
   ) {}
 
-  private async issueToken(user: {
+  private issueToken(user: {
     id: number;
     email: string;
     role: string;
     schoolId: number | null;
+    tokenVersion: number;
   }) {
-    const payload = {
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-      schoolId: user.schoolId,
-    };
-    return this.jwtService.signAsync(payload);
+    return signAuthToken(this.jwtService, user);
   }
 
   async registerSchool(dto: RegisterSchoolDto) {
@@ -91,7 +87,7 @@ export class AuthService {
       );
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const passwordHash = await bcrypt.hash(dto.password, 12);
 
     const { school, admin } = await this.prisma.$transaction(async (tx) => {
       const school = await tx.school.create({
@@ -154,7 +150,7 @@ export class AuthService {
       }
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const passwordHash = await bcrypt.hash(dto.password, 12);
     const voter = await this.prisma.user.create({
       data: {
         email: dto.email,
@@ -328,12 +324,12 @@ export class AuthService {
       );
     }
 
-    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    const passwordHash = await bcrypt.hash(dto.newPassword, 12);
 
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: resetToken.userId },
-        data: { passwordHash },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
       }),
       this.prisma.passwordResetToken.update({
         where: { id: resetToken.id },

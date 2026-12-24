@@ -59,6 +59,7 @@ model User {
   role            Role      @default(VOTER)
   emailVerifiedAt DateTime?
   createdAt       DateTime  @default(now())
+  tokenVersion    Int       @default(0)
 
   schoolId Int?
   school   School? @relation(fields: [schoolId], references: [id])
