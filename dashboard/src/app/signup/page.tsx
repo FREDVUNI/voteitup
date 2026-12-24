@@ -123,7 +123,10 @@ export default function VoterSignupPage() {
                 Create your voter account
               </h1>
               <p className="mt-1 text-sm text-gray-500">
-                Ask your school admin for your school&apos;s join code.
+                Ask your school admin for your school&apos;s join code.{" "}
+                <Link href="/register" className="text-indigo-600 hover:underline">
+                  Registering your school instead?
+                </Link>
               </p>
 
               <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
