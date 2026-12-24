@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import { randomUUID } from 'crypto';
 import { diskStorage } from 'multer';
 import { join } from 'path';
@@ -41,6 +42,7 @@ export class SupportController {
   @Post('attachments')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN', 'SUPER_ADMIN')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
