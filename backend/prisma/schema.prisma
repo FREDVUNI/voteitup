@@ -132,6 +132,8 @@ model Poll {
 
   options PollOption[]
   votes   Vote[]
+
+  @@index([campaignId])
 }
 
 model PollOption {
@@ -142,6 +144,8 @@ model PollOption {
   poll   Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
 
   votes Vote[]
+
+  @@index([pollId])
 }
 
 model Vote {
@@ -195,6 +199,8 @@ model Comment {
   author   User @relation(fields: [authorId], references: [id])
 
   reactions CommentReaction[]
+
+  @@index([postId])
 }
 
 model CommentReaction {
@@ -239,6 +245,8 @@ model Message {
 
   senderId Int
   sender   User @relation("MessageSender", fields: [senderId], references: [id])
+
+  @@index([conversationId])
 }
 
 model DirectConversation {
@@ -258,6 +266,7 @@ model DirectConversation {
   messages DirectMessage[]
 
   @@unique([schoolId, userAId, userBId])
+  @@index([userBId])
 }
 
 model DirectMessage {
@@ -272,6 +281,8 @@ model DirectMessage {
 
   senderId Int
   sender   User @relation("DirectMessageSender", fields: [senderId], references: [id])
+
+  @@index([conversationId])
 }
 
 model SupportConversation {
@@ -297,6 +308,8 @@ model SupportMessage {
 
   senderId Int
   sender   User @relation("SupportMessageSender", fields: [senderId], references: [id])
+
+  @@index([conversationId])
 }
 
 model Plan {
