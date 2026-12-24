@@ -5,4 +5,5 @@ export interface AuthUser {
   email: string;
   role: Role;
   schoolId: number | null;
+  tokenVersion: number;
 }
