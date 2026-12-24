@@ -116,6 +116,7 @@ export class BlogController {
   @Post(':id/comments/:commentId/reactions')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN', 'VOTER')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   toggleReaction(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,
@@ -128,6 +129,7 @@ export class BlogController {
   @Post('comment-attachments')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN', 'VOTER')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
