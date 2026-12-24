@@ -99,6 +99,7 @@ export const Navbar = () => {
           <button
             onClick={() => setIsOpen(!isOpen)}
             aria-label={isOpen ? "Close menu" : "Open menu"}
+            title={isOpen ? "Close menu" : "Open menu"}
             className="text-gray-800"
           >
             <svg

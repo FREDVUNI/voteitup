@@ -75,6 +75,7 @@ export const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="VoteItUp on Facebook"
+              title="VoteItUp on Facebook"
               className="text-gray-400 hover:text-indigo-400 transition"
             >
               <FontAwesomeIcon icon={faFacebook} className="w-5 h-5" />
@@ -84,6 +85,7 @@ export const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="VoteItUp on Twitter"
+              title="VoteItUp on Twitter"
               className="text-gray-400 hover:text-indigo-400 transition"
             >
               <FontAwesomeIcon icon={faTwitter} className="w-5 h-5" />
@@ -93,6 +95,7 @@ export const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="VoteItUp on Instagram"
+              title="VoteItUp on Instagram"
               className="text-gray-400 hover:text-indigo-400 transition"
             >
               <FontAwesomeIcon icon={faInstagram} className="w-5 h-5" />
