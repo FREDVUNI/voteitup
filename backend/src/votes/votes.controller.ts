@@ -7,6 +7,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { AuthUser } from '../common/types/auth-user';
 import { VotesService } from './votes.service';
@@ -18,6 +20,8 @@ export class VotesController {
   constructor(private votesService: VotesService) {}
 
   @Post(':pollId/vote')
+  @UseGuards(RolesGuard)
+  @Roles('VOTER')
   castVote(
     @CurrentUser() user: AuthUser,
     @Param('pollId', ParseIntPipe) pollId: number,

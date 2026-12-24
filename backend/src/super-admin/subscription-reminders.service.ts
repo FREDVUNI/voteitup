@@ -37,6 +37,14 @@ export class SubscriptionRemindersService {
     });
 
     for (const school of schools) {
+      const claimed = await this.prisma.school.updateMany({
+        where: { id: school.id, trialReminderSentAt: null },
+        data: { trialReminderSentAt: now },
+      });
+      if (claimed.count === 0) {
+        continue; // another instance already claimed this school
+      }
+
       await Promise.all(
         school.users.map((admin) =>
           this.mailService.sendTrialEndingSoon(
@@ -46,10 +54,6 @@ export class SubscriptionRemindersService {
           ),
         ),
       );
-      await this.prisma.school.update({
-        where: { id: school.id },
-        data: { trialReminderSentAt: now },
-      });
       this.logger.log(
         `Sent trial-ending-soon reminder for school ${school.id} (${school.name})`,
       );
@@ -71,15 +75,19 @@ export class SubscriptionRemindersService {
     });
 
     for (const school of schools) {
+      const claimed = await this.prisma.school.updateMany({
+        where: { id: school.id, trialExpiredNotifiedAt: null },
+        data: { trialExpiredNotifiedAt: now },
+      });
+      if (claimed.count === 0) {
+        continue; // another instance already claimed this school
+      }
+
       await Promise.all(
         school.users.map((admin) =>
           this.mailService.sendTrialExpired(admin.email),
         ),
       );
-      await this.prisma.school.update({
-        where: { id: school.id },
-        data: { trialExpiredNotifiedAt: now },
-      });
       this.logger.log(
         `Sent trial-expired notification for school ${school.id} (${school.name})`,
       );
