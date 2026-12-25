@@ -274,3 +274,17 @@ export interface ReportCampaign {
   voteCount: number;
   createdAt: string;
 }
+
+export type AnnouncementScope = "PLATFORM" | "SCHOOL";
+
+export interface Announcement {
+  id: number;
+  title: string;
+  body: string;
+  scope: AnnouncementScope;
+  createdAt: string;
+  authorName: string;
+  isMine: boolean;
+  canManage: boolean;
+  isDismissed: boolean;
+}
