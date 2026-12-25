@@ -163,6 +163,7 @@ export class BlogController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   create(@CurrentUser() user: AuthUser, @Body() dto: CreatePostDto) {
     return this.blogService.create(user, dto);
   }
@@ -170,6 +171,7 @@ export class BlogController {
   @Post('cover-image')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
@@ -203,6 +205,7 @@ export class BlogController {
   @Patch(':id')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   update(
     @CurrentUser() user: AuthUser,
     @Param('id', ParseIntPipe) id: number,
@@ -214,6 +217,7 @@ export class BlogController {
   @Delete(':id')
   @UseGuards(RolesGuard)
   @Roles('SCHOOL_ADMIN')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   remove(@CurrentUser() user: AuthUser, @Param('id', ParseIntPipe) id: number) {
     return this.blogService.remove(user, id);
   }
