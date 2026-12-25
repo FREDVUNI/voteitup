@@ -29,6 +29,11 @@ enum SubscriptionStatus {
   CANCELED
 }
 
+enum AnnouncementScope {
+  PLATFORM
+  SCHOOL
+}
+
 model School {
   id                 Int                @id @default(autoincrement())
   name               String
@@ -49,6 +54,7 @@ model School {
   conversations Conversation[]
   directConversations DirectConversation[]
   supportConversation SupportConversation?
+  announcements Announcement[]
 }
 
 model User {
@@ -77,6 +83,8 @@ model User {
   directConversationsAsB DirectConversation[] @relation("DirectConversationUserB")
   sentDirectMessages     DirectMessage[]      @relation("DirectMessageSender")
   sentSupportMessages    SupportMessage[]     @relation("SupportMessageSender")
+  announcements          Announcement[]
+  announcementDismissals AnnouncementDismissal[]
 }
 
 model PasswordResetToken {
@@ -341,4 +349,35 @@ model ContactMessage {
   message   String
   readAt    DateTime?
   createdAt DateTime  @default(now())
+}
+
+model Announcement {
+  id        Int               @id @default(autoincrement())
+  title     String
+  body      String
+  scope     AnnouncementScope
+  createdAt DateTime          @default(now())
+
+  schoolId Int?
+  school   School? @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  authorId Int
+  author   User @relation(fields: [authorId], references: [id])
+
+  dismissals AnnouncementDismissal[]
+
+  @@index([schoolId])
+}
+
+model AnnouncementDismissal {
+  id          Int      @id @default(autoincrement())
+  dismissedAt DateTime @default(now())
+
+  announcementId Int
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([announcementId, userId])
 }
