@@ -18,6 +18,7 @@ import { SchoolsModule } from './schools/schools.module';
 import { SuperAdminModule } from './super-admin/super-admin.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { SupportModule } from './support/support.module';
+import { AnnouncementsModule } from './announcements/announcements.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { SupportModule } from './support/support.module';
     SuperAdminModule,
     AnalyticsModule,
     SupportModule,
+    AnnouncementsModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
