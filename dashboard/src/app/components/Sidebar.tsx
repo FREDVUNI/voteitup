@@ -15,6 +15,7 @@ import {
   Mail,
   LifeBuoy,
   TrendingUp,
+  Megaphone,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,6 +30,7 @@ interface SidebarProps {
 
 const baseNavItems = [
   { href: "/dashboard", label: "Overview", icon: BarChart },
+  { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone },
   { href: "/dashboard/campaigns", label: "Campaigns", icon: Users },
   { href: "/dashboard/polls", label: "Polls", icon: Vote },
   { href: "/dashboard/blog", label: "Blog Posts", icon: FileText },
@@ -50,6 +52,7 @@ const supportNavItem = {
 
 const superAdminNavItems = [
   { href: "/dashboard", label: "Overview", icon: BarChart },
+  { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone },
   { href: "/dashboard/admin/schools", label: "Schools", icon: School },
   { href: "/dashboard/admin/users", label: "Users", icon: Users },
   { href: "/dashboard/admin/pricing", label: "Pricing", icon: Tag },
@@ -75,11 +78,11 @@ const Sidebar: React.FC<SidebarProps> = ({
       ? superAdminNavItems
       : isAdmin
         ? [
-            ...baseNavItems.slice(0, 3),
+            ...baseNavItems.slice(0, 4),
             voterNavItem,
-            ...baseNavItems.slice(3, 5),
+            ...baseNavItems.slice(4, 6),
             supportNavItem,
-            baseNavItems[5],
+            baseNavItems[6],
           ]
         : baseNavItems
   ).filter((item) => {
